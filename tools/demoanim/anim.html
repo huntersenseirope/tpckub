@@ -1,0 +1,170 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html><meta charset="utf-8"><title>MemeX · Early buyers</title>
+<style>
+/* 取自产品 styles.css 的同一套 token，保证观感一致 */
+:root{
+  --card:#17181A; --card-2:#1D1F21; --line-2:#2F3236; --divider:#25272A;
+  --t1:#F2F3F4; --t2:#B9BDC2; --t3:#7C8288; --t4:#565B61;
+  --green:#4FBE87; --green-bright:#6FD79A; --yellow:#E3B341; --red:#E5605F;
+  --font:'Inter Var','Inter',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',
+         'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:'SF Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:900px;height:600px;background:#0F1011;font-family:var(--font);
+     color:var(--t1);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:900px;height:600px;padding:26px 36px 0}
+
+/* 顶部标识 */
+.brand{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--t3);
+       letter-spacing:.02em}
+.brand b{color:var(--t1);font-weight:650;letter-spacing:-.01em}
+.brand .dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+/* 卡片 */
+.card{margin-top:18px;background:var(--card);border:1px solid var(--divider);
+      border-radius:14px;padding:20px 22px}
+.head{display:flex;align-items:center;gap:13px}
+.dial{position:relative;width:44px;height:44px;flex:0 0 44px}
+.dial svg{transform:rotate(-90deg)}
+.dial i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+        font:600 15px/1 var(--font);font-style:normal;color:var(--t1)}
+.htxt b{display:block;font-size:15px;font-weight:620;letter-spacing:-.01em}
+.htxt span{display:block;font-size:12.5px;color:var(--t3);margin-top:3px}
+
+/* 块状图 */
+.grid{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin-top:16px}
+.cell{aspect-ratio:1;border-radius:3px;background:#2c2c2c;position:relative;
+      transform:scale(.2);opacity:0}
+.cell.on{transform:scale(1);opacity:1}
+.cell.smart{box-shadow:0 0 0 1.6px var(--green-bright)}
+.cell.smart::after{content:'';position:absolute;inset:-5px;border-radius:6px;
+  box-shadow:0 0 0 1.4px var(--green-bright);opacity:0}
+.cell.risky::before{content:'';position:absolute;right:-1px;top:-1px;width:4px;height:4px;
+  border-radius:50%;background:var(--red)}
+
+/* 图例 */
+.legend{display:flex;flex-wrap:wrap;gap:6px 15px;margin-top:14px;font-size:11.5px;
+        color:var(--t3);opacity:0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:2.5px;display:inline-block}
+
+/* 指标 + 结论 */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px;opacity:0}
+.metrics div{background:var(--card-2);border:1px solid var(--line-2);border-radius:9px;
+             padding:9px 11px}
+.metrics em{display:block;font-style:normal;font-size:10px;color:var(--t4);
+            letter-spacing:.06em;text-transform:uppercase}
+.metrics b{display:block;font:600 15px/1.3 var(--mono);margin-top:3px}
+.sig{margin-top:13px;font-size:12.5px;color:var(--t2);opacity:0;display:flex;
+     align-items:center;gap:8px}
+.sig .k{width:5px;height:5px;border-radius:50%;background:var(--green);flex:0 0 5px}
+.cap{margin-top:14px;font-size:11px;color:var(--t4);opacity:0}
+</style>
+<body><div class="stage">
+  <div class="brand"><span class="dot"></span><b>MemeX Agent</b>
+    <span id="sub">前排地址 · Top 70 首批买入者</span></div>
+  <div class="card">
+    <div class="head">
+      <div class="dial">
+        <svg width="44" height="44"><circle cx="22" cy="22" r="18" fill="none"
+          stroke="#26282B" stroke-width="4"></circle>
+          <circle id="arc" cx="22" cy="22" r="18" fill="none" stroke="#4FBE87"
+            stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1"
+            stroke-dashoffset="113.1"></circle></svg>
+        <i id="num">0</i>
+      </div>
+      <div class="htxt"><b id="ttl">前排地址</b><span id="vd"></span></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="legend" id="legend"></div>
+    <div class="metrics" id="metrics"></div>
+    <div class="sig" id="sig"><span class="k"></span><span id="sigt"></span></div>
+  </div>
+  <div class="cap" id="cap"></div>
+</div>
+<script src="data.js"></script>
+<script>
+/* 按 ?p=0..1 渲染确定性的一帧 —— 不用 CSS 时间轴。
+   原因：抓帧靠的是 headless Chrome 的虚拟时间，而虚拟时间与 CSS 动画/GIF 播放的
+   配合并不可靠（实测 GIF 在虚拟时间下根本不推进）。把进度变成**输入**之后，
+   每一帧都可复现，也能自由调节缓动曲线。 */
+var Q = new URLSearchParams(location.search);
+var P = parseFloat(Q.get('p') || '0');
+var EN = Q.get('lang') === 'en';
+var D = window.EB;
+/* 中英文案。这里是**写死的**，不走 i18n.js —— 这一页是离线出图用的静态素材，
+   不该为了几行文字把整套 DOM 级词典和它的 patterns 都拖进来。 */
+var T = EN ? {
+  sub: 'Early buyers · first 70 to buy', title: 'Early buyers',
+  cap: 'Rule-engine output · public on-chain data · not investment advice',
+  legend: { bought_more:'Added', hold:'Untouched', sold_part:'Partial sell',
+            sold:'Exited', transfered:'Transferred out' },
+  smart: 'Smart money / KOL', risk: 'Sniper / bot',
+  metrics: { '仍持有':'STILL HOLDING', '已清仓':'EXITED', '部分卖出':'PARTIAL SELL',
+             '转出':'TRANSFERRED', '加仓':'ADDED', '前排现持仓占比':'EARLY-BUYER SUPPLY' },
+  verdict: D.verdict_en, sig: D.sig_en
+} : {
+  sub: '前排地址 · Top 70 首批买入者', title: '前排地址', cap: D.cap,
+  legend: { bought_more:'加仓', hold:'原封不动', sold_part:'部分卖出',
+            sold:'清仓', transfered:'转出' },
+  smart: '聪明钱 / KOL', risk: '狙击 / 机器人',
+  metrics: null, verdict: D.verdict, sig: D.sig
+};
+document.getElementById('sub').textContent = T.sub;
+var COLORS = { hold:'#E5605F', bought_more:'#6FD79A', sold_part:'#E3B341',
+               sold:'#2c2c2c', transfered:'#3d3550' };
+var LABEL = T.legend;
+
+function ease(t){ return t<0?0:t>1?1:1-Math.pow(1-t,3); }          // easeOutCubic
+function seg(p,a,b){ return ease((p-a)/(b-a)); }                    // 区间内归一化
+
+// ── 建格子 ──
+var g = document.getElementById('grid');
+D.rows.forEach(function(r,i){
+  var c = document.createElement('div');
+  c.className = 'cell' + (r.smart?' smart':'') + (r.risky?' risky':'');
+  c.style.background = COLORS[r.status] || '#2c2c2c';
+  g.appendChild(c);
+});
+// 0.06→0.55 之间逐个点亮，每格自己的起点错开
+var cells = g.children;
+for (var i=0;i<cells.length;i++){
+  var start = 0.06 + (i/cells.length)*0.42;
+  var t = seg(P, start, start+0.10);
+  if (t>0){
+    cells[i].classList.add('on');
+    cells[i].style.transform = 'scale(' + (0.2+0.8*t).toFixed(3) + ')';
+    cells[i].style.opacity = t.toFixed(3);
+  }
+}
+// ── 分数与弧 ──
+var s = seg(P,0.5,0.86);
+document.getElementById('num').textContent = Math.round(D.score*s);
+document.getElementById('arc').setAttribute('stroke-dashoffset',
+  (113.1*(1-D.score/100*s)).toFixed(2));
+document.getElementById('ttl').textContent = T.title;
+// ── 图例 / 指标 / 结论依次淡入 ──
+document.getElementById('legend').innerHTML =
+  Object.keys(LABEL).map(function(k){
+    return '<span><i style="background:'+COLORS[k]+'"></i>'+LABEL[k]+'</span>';
+  }).join('') +
+  '<span><i style="background:#2c2c2c;box-shadow:0 0 0 1.5px #6FD79A"></i>'+T.smart+'</span>'+
+  '<span><i style="background:#2c2c2c;position:relative">'+
+  '<b style="position:absolute;right:-1px;top:-1px;width:4px;height:4px;border-radius:50%;background:#E5605F"></b></i>'+T.risk+'</span>';
+document.getElementById('legend').style.opacity = seg(P,0.5,0.62).toFixed(3);
+
+document.getElementById('metrics').innerHTML = D.metrics.slice(0,4).map(function(m){
+  var lb = T.metrics ? (T.metrics[m.label] || m.label) : m.label;
+  return '<div><em>'+lb+'</em><b>'+m.value+'</b></div>'; }).join('');
+document.getElementById('metrics').style.opacity = seg(P,0.62,0.76).toFixed(3);
+
+var vd = seg(P,0.72,0.9);
+document.getElementById('vd').textContent = vd>0.02 ? T.verdict : '';
+document.getElementById('vd').style.opacity = vd.toFixed(3);
+
+document.getElementById('sigt').textContent = T.sig;
+document.getElementById('sig').style.opacity = seg(P,0.84,0.97).toFixed(3);
+document.getElementById('cap').textContent = T.cap;
+document.getElementById('cap').style.opacity = seg(P,0.9,1).toFixed(3);
+</script></body>

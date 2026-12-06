@@ -1,0 +1,35 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# ── 本地配置（含 API Key），绝对不要提交 ──
+config.json
+
+# ── 运行时缓存，全部可重建 ──
+.cache/
+__pycache__/
+*.pyc
+
+# ── 预览/调试临时文件 ──
+web/_doc.html
+web/_logo.html
+web/_logo2.html
+web/_ext_test.html
+web/_core_test.html
+web/ext-content.js
+
+# ── 纯 JS 移植验证用的软链（指向 extension/，不该进版本库）──
+web/core
+web/ext
+
+# ── 打包产物 ──
+dist/
+*.zip
+
+# ── 系统 ──
+.DS_Store
+Thumbs.db
+
+# ── 对外文案的内部底稿：含「不能说的话」与话术禁忌表，是给自己看的 ──
+# 公开不丢人，但它本来不是面向用户的材料。本地留着即可。
+PITCH.md
+
+# ── 海报/宣传素材的生成器：按需本地跑，产物单独交付，不进版本库 ──
+tools/poster/

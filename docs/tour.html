@@ -1,0 +1,364 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<title>MemeX Agent 产品导览</title>
+<style>
+/* 这一页刻意只做深色 —— 交易工具的主场，也是产品自己的默认主题。
+   所以不跟随宿主主题，但每个颜色都显式画出来，不借用宿主底色。 */
+:root{
+  --bg:#0B0C0D; --panel:#131416; --panel-2:#191B1D; --line:#242629; --line-soft:#1E2022;
+  --t1:#F2F3F4; --t2:#B4B9BE; --t3:#7A8087; --t4:#4E5359;
+  --green:#4FBE87; --green-hi:#6FD79A; --green-dim:rgba(79,190,135,.14);
+  --red:#E5605F; --red-dim:rgba(229,96,95,.13);
+  --amber:#F0B90E; --amber-dim:rgba(240,185,14,.13);
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,"Segoe UI Variable Display",system-ui,"PingFang SC",
+    "HarmonyOS Sans SC","Source Han Sans SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t1);font-family:var(--sans);
+  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow:hidden}
+.stage{position:relative;width:100vw;height:100vh;min-height:520px;
+  display:grid;place-items:center;padding:26px}
+
+/* ── 场景切换 ── */
+.scene{position:absolute;inset:0;display:grid;place-items:center;padding:32px 26px;
+  opacity:0;visibility:hidden;transition:opacity .5s ease,visibility .5s}
+.scene.on{opacity:1;visibility:visible}
+.inner{width:100%;max-width:44rem}
+.eyebrow{font:640 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--t4);margin:0 0 14px}
+h2{font-size:clamp(21px,3.4vw,30px);line-height:1.28;letter-spacing:-.02em;
+  font-weight:740;margin:0 0 10px;text-wrap:balance}
+.say{color:var(--t2);font-size:clamp(14px,1.7vw,16px);margin:0;text-wrap:pretty}
+.say b{color:var(--t1);font-weight:640}
+/* 必须写成 .say b.hl 这种，否则被上面的 .say b{color:var(--t1)} 按权重压掉 ——
+   强调色会全部渲染成普通白字（踩过）。 */
+.hl,.say b.hl{color:var(--green)}
+.hl-a,.say b.hl-a{color:var(--amber)}
+.hl-r,.say b.hl-r{color:var(--red)}
+
+/* ── 场景 1：字标 ── */
+.lock{position:relative;display:inline-flex;align-items:baseline;margin:0 0 22px}
+.lock svg{position:absolute;left:-7%;top:50%;width:114%;height:118%;
+  transform:translateY(-46%);pointer-events:none;overflow:visible}
+/* preserveAspectRatio="none" 会把描边一起横向拉变形，所以用 non-scaling-stroke
+   把线宽锁成固定 px；配合 pathLength="100" 让描出动画的进度是线性的
+   （原来 dasharray 写 220 而路径实际只有 ~105，动画到一半就画完了）。 */
+.lock polyline{stroke:var(--amber);fill:none;
+  vector-effect:non-scaling-stroke;stroke-width:3.4px;
+  stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:100;stroke-dashoffset:100}
+.on .lock polyline{animation:draw 1.15s .35s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.wm{position:relative;z-index:1;font-weight:900;
+  font-size:clamp(38px,8.5vw,68px);letter-spacing:-.055em;line-height:1;color:var(--t1)}
+.wm em{font-style:normal;font-size:1.28em;color:var(--green-hi);letter-spacing:-.06em;
+  margin-left:-.04em}
+.tag{font:560 clamp(13px,1.7vw,17px)/1 var(--sans);color:var(--t3);
+  letter-spacing:.01em;margin-left:11px}
+
+/* ── 通用：逐条落地 ── */
+.rise{opacity:0;transform:translateY(9px);
+  transition:opacity .42s ease,transform .42s cubic-bezier(.4,0,.2,1)}
+.on .rise{opacity:1;transform:none}
+.on .d1{transition-delay:.10s} .on .d2{transition-delay:.20s}
+.on .d3{transition-delay:.32s} .on .d4{transition-delay:.46s}
+.on .d5{transition-delay:.60s} .on .d6{transition-delay:.74s}
+.on .d7{transition-delay:.88s} .on .d8{transition-delay:1.02s}
+
+/* ── 思考链 ── */
+.chain{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:0;
+  border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}
+.chain li{display:flex;gap:11px;align-items:baseline;padding:10px 15px;
+  border-bottom:1px solid var(--line-soft);font-size:14px;color:var(--t2)}
+.chain li:last-child{border-bottom:0}
+.chain i{font-style:normal;flex:none;width:15px;text-align:center;
+  font:600 12px/1 var(--mono);color:var(--green)}
+.chain li.run i{color:var(--amber)}
+.chain b{color:var(--t1);font-weight:560}
+.chain code{font:500 12.5px/1.5 var(--mono);color:var(--t3);word-break:break-all}
+
+/* ── 评分卡 ── */
+.score{border:1px solid var(--line);border-radius:10px;background:
+  linear-gradient(180deg,var(--green-dim),transparent 62%),var(--panel);
+  padding:20px 22px;margin:20px 0 0}
+.score-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.num{font:800 clamp(38px,7vw,56px)/1 var(--mono);letter-spacing:-.03em;
+  color:var(--amber);font-variant-numeric:tabular-nums}
+.num-sub{font:500 11px/1 var(--mono);color:var(--t4);letter-spacing:.06em}
+.act{font-size:15.5px;font-weight:640;color:var(--green)}
+.act small{display:block;font-weight:400;font-size:12.5px;color:var(--t3);
+  margin-top:3px;letter-spacing:0}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:5.6rem 1fr 2.1rem;gap:12px;align-items:center;
+  font-size:13px;color:var(--t2)}
+.track{height:5px;border-radius:3px;background:var(--panel-2);overflow:hidden}
+/* 必须显式 display:block —— .track 是 grid item 会被块级化，但 .fill 是它里面的
+   行内 <span>，行内元素不吃 width/height，条会一直是空的（踩过）。 */
+.fill{display:block;height:100%;width:0;border-radius:3px;
+  transition:width .85s cubic-bezier(.32,.72,0,1)}
+.on .fill{width:var(--w)}
+.bar-v{font:600 13px/1 var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.g{background:var(--green)} .a{background:var(--amber)} .r{background:var(--red)}
+.vg{color:var(--green)} .va{color:var(--amber)} .vr{color:var(--red)}
+
+/* ── 信号行 ── */
+.sig{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.sig li{background:var(--panel);padding:11px 15px;font-size:13.5px;color:var(--t2);
+  display:flex;gap:10px;align-items:flex-start}
+.sig .dot{flex:none;width:6px;height:6px;border-radius:50%;margin-top:7px}
+.sig .dot.g{background:var(--green)} .sig .dot.a{background:var(--amber)}
+.sig .dot.r{background:var(--red)}
+.sig b{color:var(--t1);font-weight:560}
+.sig em{font-style:normal;display:block;color:var(--t4);font-size:12.5px;margin-top:2px}
+
+/* ── 打法标签 ── */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;
+  padding:6px 13px;font-size:13px;color:var(--t2)}
+.chip.on-a{border-color:var(--amber);color:var(--amber);background:var(--amber-dim)}
+
+/* ── 收尾三点 ── */
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));
+  gap:12px;margin:24px 0 0}
+.trio div{border:1px solid var(--line);border-radius:9px;background:var(--panel);
+  padding:15px 16px}
+.trio b{display:block;font:700 19px/1.2 var(--mono);color:var(--green);
+  margin:0 0 5px;font-variant-numeric:tabular-nums}
+.trio span{font-size:12.5px;color:var(--t3)}
+
+/* ── 播放控制 ── */
+.hud{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;
+  padding:13px 20px;background:linear-gradient(0deg,var(--bg),transparent);
+  font:500 11.5px/1 var(--mono);color:var(--t4);letter-spacing:.05em}
+.prog{flex:1;display:flex;gap:5px}
+.prog button{flex:1;height:3px;border:0;padding:0;border-radius:2px;
+  background:var(--line);cursor:pointer;position:relative;overflow:hidden}
+.prog button::after{content:"";position:absolute;inset:0;width:0;background:var(--green)}
+.prog button.done::after{width:100%}
+.prog button.cur::after{width:100%;
+  animation:tick var(--dur) linear forwards}
+@keyframes tick{from{width:0}to{width:100%}}
+.prog button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.hud .k{color:var(--t3)}
+.hud button.pp{background:none;border:1px solid var(--line);color:var(--t2);
+  border-radius:5px;padding:4px 9px;font:500 11px/1 var(--mono);cursor:pointer}
+.hud button.pp:hover{border-color:var(--t4);color:var(--t1)}
+
+@media (prefers-reduced-motion:reduce){
+  .scene{transition:none} .rise{opacity:1;transform:none;transition:none}
+  .fill{transition:none;width:var(--w)}
+  .on .lock polyline{animation:none;stroke-dashoffset:0}
+  .prog button.cur::after{animation:none;width:100%}
+}
+@media (max-width:520px){ .bar{grid-template-columns:4.6rem 1fr 1.9rem} }
+</style>
+
+<div class="stage">
+
+  <!-- 1 -->
+  <section class="scene on" data-dur="4200">
+    <div class="inner" style="text-align:center">
+      <span class="lock">
+        <svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+          <polyline pathLength="100" points="1,27 17,22 29,25 46,16 61,22 75,13 89,18 99,8"/>
+        </svg>
+        <span class="wm">Meme<em>X</em></span>
+      </span><span class="tag">Agent</span>
+      <h2 class="rise d2">链上什么都能问</h2>
+      <p class="say rise d3">贴一个合约地址，六项技能全跑一遍。<br>
+        贴一个钱包地址，出盈亏、打法和风险画像。</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="scene" data-dur="5600">
+    <div class="inner">
+      <p class="eyebrow rise">01 — 可见的思考链</p>
+      <h2 class="rise d1">每一步取数都摆在你面前</h2>
+      <p class="say rise d2">不是转个圈然后甩出一个数字。哪个接口在拉、拉到了什么、哪一项失败了，逐条落地。</p>
+      <ul class="chain">
+        <li class="rise d3"><i>✓</i><span>牛来 (牛来) · 持有人 <b>33,943</b></span></li>
+        <li class="rise d4"><i>✓</i><span>10 个数据源已就位</span></li>
+        <li class="rise d5"><i>✓</i><span>命中 Binance Alpha：<b>27.2 小时前</b>上线，官方 HOT</span></li>
+        <li class="rise d6"><i>✓</i><span>前排 <b>73 分</b> · 前排已出清，抛压干净</span></li>
+        <li class="rise d7 run"><i>◔</i><span>技能⑤ X 叙事 —— 源推 / 打狗 KOL 池 / 全网搜索</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="scene" data-dur="6200">
+    <div class="inner">
+      <p class="eyebrow rise">02 — 六项技能，可解释的分数</p>
+      <h2 class="rise d1">每一条扣分都写明原因</h2>
+      <p class="say rise d2">确定性规则，<b>零 AI 参与打分</b> —— 同一个合约每次跑，分数完全一样。</p>
+      <div class="score">
+        <div class="score-top">
+          <span class="num" id="roll">0</span>
+          <span class="num-sub">良好 / 100</span>
+          <span class="act">可小仓位试单
+            <small>3 条红色警报 · 7 条提示 · 催化剂 +7</small></span>
+        </div>
+        <div class="bars">
+          <div class="bar rise d3"><span>CA 安全</span>
+            <span class="track"><span class="fill g" style="--w:72%"></span></span>
+            <span class="bar-v vg">72</span></div>
+          <div class="bar rise d4"><span>前排地址</span>
+            <span class="track"><span class="fill g" style="--w:73%"></span></span>
+            <span class="bar-v vg">73</span></div>
+          <div class="bar rise d5"><span>聪明钱</span>
+            <span class="track"><span class="fill a" style="--w:52%"></span></span>
+            <span class="bar-v va">52</span></div>
+          <div class="bar rise d6"><span>K 线形态</span>
+            <span class="track"><span class="fill a" style="--w:63%"></span></span>
+            <span class="bar-v va">63</span></div>
+          <div class="bar rise d7"><span>X 叙事</span>
+            <span class="track"><span class="fill r" style="--w:9%"></span></span>
+            <span class="bar-v vr">9</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="scene" data-dur="6400">
+    <div class="inner">
+      <p class="eyebrow rise">03 — 钱包画像</p>
+      <h2 class="rise d1">不只看赚了多少，还看是怎么赚的</h2>
+      <p class="say rise d2">打法由三个维度组合，独立于分数产出：</p>
+      <div class="chips">
+        <span class="chip rise d3">短线波段</span>
+        <span class="chip rise d4 on-a">收割型</span>
+        <span class="chip rise d5">均衡换手</span>
+        <span class="chip rise d6">终端 Fomo / GMGN</span>
+      </div>
+      <ul class="sig">
+        <li class="rise d6"><span class="dot g"></span><span><b>7d 收益 +128%</b>
+          <em>看着很漂亮</em></span></li>
+        <li class="rise d7"><span class="dot r"></span><span><b>标记为「对敲刷量」</b>
+          <em>成交量是刷出来的，盈利数据不可信</em></span></li>
+        <li class="rise d8"><span class="dot a"></span><span><b>73% 的利润来自单独一天</b>
+          <em>更像抓到一次，不是稳定输出 —— 别按这个胜率跟单</em></span></li>
+      </ul>
+      <p class="say rise d8" style="margin-top:16px">所以最终只给 <b class="hl-r">40 分</b>。
+        <span style="color:var(--t3)">光看收益率会被这种数据骗。</span></p>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="scene" data-dur="6400">
+    <div class="inner">
+      <p class="eyebrow rise">04 — 钱包 × 代币</p>
+      <h2 class="rise d1">这个地址在这个盘里到底怎么进出的</h2>
+      <p class="say rise d2">一次贴两个地址就查。已实现盈利
+        <b class="hl">$210.21K</b>，仍持 1.358%。</p>
+      <ul class="sig">
+        <li class="rise d3"><span class="dot g"></span><span><b>Top100 持有人 TOP3</b></span></li>
+        <li class="rise d4"><span class="dot a"></span><span><b>买 0 笔 / 卖 11 笔</b>
+          <em>这个地址上没有买单，筹码是转账进来的</em></span></li>
+        <li class="rise d5"><span class="dot r"></span><span><b>成本与收益率不可信</b>
+          <em>没有买单就没有真实成交价。实测一例，估出来的成本比终端记录的实际投入低 32%</em></span></li>
+      </ul>
+      <p class="say rise d7" style="margin-top:16px">
+        <span style="color:var(--t3)">宁可说「这个数不可信」，也不拿估算值当成交价往下算。</span></p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="scene" data-dur="7000">
+    <div class="inner" style="text-align:center">
+      <p class="eyebrow rise">装上即用</p>
+      <h2 class="rise d1">不需要 API Key，不需要注册，不需要装 Python</h2>
+      <div class="trio">
+        <div class="rise d3"><b>0</b><span>第三方依赖<br>没有 npm，没有 pip</span></div>
+        <div class="rise d4"><b>0</b><span>API Key<br>全是公开只读接口</span></div>
+        <div class="rise d5"><b>2.0s</b><span>一次完整分析<br>10 个数据源并发</span></div>
+      </div>
+      <p class="say rise d7" style="margin-top:26px">
+        Chrome 扩展 · 284&nbsp;KB · 解压后加载已解压的扩展程序<br>
+        <span style="color:var(--t4);font-size:13px">所有输出仅为公开信息的聚合与规则化整理，不构成投资建议</span></p>
+    </div>
+  </section>
+</div>
+
+<div class="hud">
+  <button class="pp" id="pp" aria-label="暂停或继续">暂停</button>
+  <span class="prog" id="prog"></span>
+  <span class="k" id="cnt">1 / 6</span>
+</div>
+
+<script>
+(function () {
+  var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene'));
+  var prog = document.getElementById('prog');
+  var cnt = document.getElementById('cnt');
+  var pp = document.getElementById('pp');
+  var i = 0, timer = null, paused = false;
+
+  scenes.forEach(function (s, n) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', '第 ' + (n + 1) + ' 段');
+    b.onclick = function () { go(n); };
+    prog.appendChild(b);
+  });
+  var pips = Array.prototype.slice.call(prog.children);
+
+  // 分数滚动：只在第 3 段出现时跑一次。
+  // 刻意不用 requestAnimationFrame —— 页面在后台标签页时 rAF **一次都不触发**，
+  // 数字会永远停在 0，等用户切回来看到的是个坏掉的页面。setTimeout 会被节流
+  // 但仍然触发，而且下面用真实时间戳算进度，节流只影响帧率不影响结果。
+  var rolled = false;
+  function roll(el, to, ms) {
+    var t0 = Date.now();
+    (function step() {
+      var p = Math.min(1, (Date.now() - t0) / ms);
+      // ease-out，末尾慢下来才像在「定格」
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) setTimeout(step, 16); else el.textContent = to;
+    })();
+  }
+
+  function paint() {
+    scenes.forEach(function (s, n) { s.classList.toggle('on', n === i); });
+    pips.forEach(function (b, n) {
+      b.classList.toggle('done', n < i);
+      b.classList.toggle('cur', n === i);
+      if (n === i) b.style.setProperty('--dur', (scenes[i].dataset.dur || 5000) + 'ms');
+    });
+    cnt.textContent = (i + 1) + ' / ' + scenes.length;
+    if (i === 2 && !rolled) {
+      rolled = true;
+      var r = document.getElementById('roll');
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) r.textContent = '67'; else setTimeout(function () { roll(r, 67, 1100); }, 380);
+    }
+  }
+
+  function arm() {
+    clearTimeout(timer);
+    if (paused) return;
+    timer = setTimeout(function () { go((i + 1) % scenes.length); },
+      +(scenes[i].dataset.dur || 5000));
+  }
+  function go(n) { i = n; paint(); arm(); }
+
+  pp.onclick = function () {
+    paused = !paused;
+    pp.textContent = paused ? '继续' : '暂停';
+    // 暂停时把进度条动画冻住，否则条走完了却不切场，看着像卡住
+    pips[i].style.animationPlayState = paused ? 'paused' : 'running';
+    var a = pips[i];
+    a.classList.remove('cur'); void a.offsetWidth;
+    if (!paused) { a.classList.add('cur'); arm(); } else { clearTimeout(timer); a.classList.add('done'); }
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') go((i + 1) % scenes.length);
+    if (e.key === 'ArrowLeft') go((i - 1 + scenes.length) % scenes.length);
+    if (e.key === ' ') { e.preventDefault(); pp.click(); }
+  });
+
+  paint(); arm();
+})();
+</script>

@@ -1,0 +1,47 @@
+name: 功能建议
+description: 想加技能、加数据源、加交互
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及哪一层
+      options:
+        - 技能层（skills.py / skills.js —— 新增判定规则或调权重）
+        - 数据层（新的链上端点 / 新的社媒或搜索来源）
+        - Agent 编排（意图路由、事件流、结论文案）
+        - 界面（卡片、图表、双语、主题）
+        - Chrome 扩展（悬浮窗、侧边栏、权限）
+        - 其它
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题
+      description: 先说问题，别直接说方案 —— 同一个问题往往有更省事的解法
+      placeholder: |
+        现在判断不出「盘子是不是在被同一批地址对敲刷量」，
+        热门榜上成交额高的盘经常是刷出来的，白跑一遍全量分析。
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你设想的做法
+      description: 如果涉及打分，请说明扣分/加分的具体口径
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: 请确认这个建议不破坏以下几条硬约束
+      options:
+        - label: 不引入第三方依赖（项目零依赖，Python 只用标准库，前端无构建步骤）
+          required: true
+        - label: 不让 AI 参与打分（分数与信号永远由确定性规则产出，AI 只做解读）
+          required: true
+        - label: 不依赖需要登录态的接口
+          required: true
+        - label: 如果动了技能层，Python 与 JS 两版要同步改（两边逐分对齐）

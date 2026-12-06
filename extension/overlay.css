@@ -1,0 +1,7 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* 宿主元素本身不占位，全部布局在 Shadow DOM 内完成 —— 
+   这样 行情站的全局样式碰不到面板，面板也不会影响页面布局。 */
+#memex-agent-host{
+  all: initial;
+  position: static;
+}

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MemeX Agent · BSC 链上分析</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F1011'/%3E%3Cpolygon points='5,5 12.4,5 27,27 19.6,27' fill='%236FD79A'/%3E%3Cpolygon points='27,5 19.6,5 5,27 12.4,27' fill='%236FD79A'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ══════════════ 顶栏 ══════════════ -->
+  <header class="topbar">
+    <a class="brand" href="/" title="MemeX Agent">
+      <!-- 与 hero 锁版同一套语言：白字 Meme + 绿 X + 一条穿过字面的行情折线。
+           折线是纯 SVG 几何、不依赖字体，所以扩展里挂在 gmgn 页面上也不会走形。 -->
+      <span class="brand-lockup">
+        <svg class="brand-line" viewBox="0 0 100 32" preserveAspectRatio="none"
+             aria-hidden="true" focusable="false">
+          <polyline points="1,27 17,22 29,25 46,16 61,22 75,13 89,18 99,8"
+                    fill="none" stroke-width="2.6" stroke-linecap="round"
+                    stroke-linejoin="round"/>
+        </svg>
+        <span class="wordmark">Meme<em>X</em></span>
+      </span>
+      <span class="brand-sub">Agent</span>
+    </a>
+
+    <div class="chain-pill" title="当前仅支持 BSC">
+      <span class="chain-dot"></span>BSC
+    </div>
+
+    <form class="omnibox" id="omnibox" autocomplete="off">
+      <svg class="omni-icon" viewBox="0 0 24 24" width="15" height="15" fill="none">
+        <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round"/>
+      </svg>
+      <input id="omni-input" placeholder="粘贴 CA / 钱包地址 / $符号 / @推特号，回车分析">
+      <kbd>↵</kbd>
+    </form>
+
+    <!-- ══ GMGN API 入口 ══
+         点它跳回 GMGN 的 API 管理页申请 Key —— 这个工具跑在 GMGN 的公开数据上，
+         把想要更全数据的用户送回源头是应该的。
+         用 <a> 而不是 button + JS：MV3 的 CSP 禁内联事件处理器，锚点天生不需要脚本。
+         图标是**按官方 logo 手工还原的像素版**（原图就是像素画，所以一格一个 rect，
+         缩放不会糊）。拿到官方 SVG 就该替换掉 —— 品牌标记的形状细节不该由我猜。 -->
+    <a class="gmgn-btn" id="gmgn-btn"
+       href="https://gmgn.ai/ai?chain=bsc&amp;tab=api_management"
+       target="_blank" rel="noopener noreferrer"
+       title="到 GMGN 申请 API Key（新窗口打开）">
+      <span class="gm-mark" aria-hidden="true"></span>
+      <span class="gmgn-txt"><i class="gm-wm">GMGN</i> API</span>
+      <svg class="gmgn-out" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M14 5h5v5M19 5l-7.5 7.5M17 14v4a1.5 1.5 0 01-1.5 1.5H6.5A1.5 1.5 0 015 18V9a1.5 1.5 0 011.5-1.5H10"
+              stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round"/></svg>
+    </a>
+
+    <button class="theme-btn lang-btn" id="lang-btn" type="button"
+            title="Switch to English">EN</button>
+
+    <button class="theme-btn" id="theme-btn" type="button" title="切换浅色/深色"
+            aria-label="切换主题">
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none"><path d="M20 13.5A8 8 0 0110.5 4
+        a7 7 0 109.5 9.5z" stroke="currentColor" stroke-width="1.7"
+        stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4"
+        stroke="currentColor" stroke-width="1.7"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2
+        M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"
+        stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="status" id="status">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-text">就绪</span>
+    </div>
+  </header>
+
+  <!-- ══════════════ 左侧导航 ══════════════ -->
+  <nav class="rail">
+    <button class="rail-btn active" data-nav="chat" title="对话">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H9l-5 4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="rail-btn" data-nav="trending" title="热门">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 16l4.5-5 3.5 3.5L20 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6h5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="rail-btn" data-nav="smart" title="聪明钱">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M5 19.5c.6-3.4 3.5-5.5 7-5.5s6.4 2.1 7 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+    <button class="rail-btn" data-nav="social" title="社媒监控">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 4.5l6.2 8.1L4.8 19.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 4.5l-6.4 8.2 6.1 6.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn" data-nav="settings" title="设置">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v2.2M12 18.8V21M21 12h-2.2M5.2 12H3M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6M18.4 18.4l-1.6-1.6M7.2 7.2L5.6 5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+
+  <!-- ══════════════ 主对话区 ══════════════ -->
+  <main class="stage">
+    <div class="stream" id="stream">
+      <section class="hero" id="hero">
+        <div class="hero-glow"></div>
+        <svg class="hero-lockup" viewBox="0 0 330 92" role="img"
+             aria-label="MemeX Agent">
+          <polyline class="wm-line" id="wm-line"
+                    points="24,74 62,60 96,68 136,46 178,62 218,40 258,54 308,26"
+                    fill="none" stroke-width="3.8" stroke-linecap="round"
+                    stroke-linejoin="round"/>
+          <circle class="wm-tip" r="4.2"/>
+          <text x="165" y="44" text-anchor="middle" dominant-baseline="central"
+                font-size="56" font-weight="900" letter-spacing="-.07em" class="wm-ink"
+                font-family="Inter Var, Inter, -apple-system, sans-serif"
+                >Meme<tspan font-size="1.3em" class="wm-x">X</tspan></text>
+        </svg>
+        <h1>链上什么都能问</h1>
+        <p>接在公开链上数据与 Binance Alpha 上的 BSC 分析 Agent。六项技能：
+           <b>CA 安全审计</b> · <b>聪明钱结构</b> · <b>前排地址</b> ·
+           <b>K 线形态</b> · <b>X 叙事热度</b> · <b>Alpha 催化剂</b>。</p>
+        <div class="hero-grid" id="hero-grid"></div>
+      </section>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="chips" id="chips"></div>
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" placeholder="问点什么…  例：0x… 前排跑了没 / 热门 / 聪明钱榜"></textarea>
+        <button type="submit" class="send" id="send" aria-label="发送">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+            <path d="M5 12h13M12.5 6l6 6-6 6" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </form>
+      <div class="disclaimer">规则引擎输出，仅做信息聚合，不构成投资建议</div>
+    </div>
+  </main>
+
+  <!-- ══════════════ 右侧面板 ══════════════ -->
+  <aside class="dock" id="dock">
+    <div class="dock-tabs">
+      <button class="dock-tab active" data-dock="token">当前代币</button>
+      <button class="dock-tab" data-dock="watch">社媒监控</button>
+    </div>
+    <div class="dock-body" id="dock-token">
+      <div class="dock-empty">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+          <path d="M4 17l4.5-6 3.5 4 3-5 5 7" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>分析一个 CA 后<br>这里会显示实时盘面</span>
+      </div>
+    </div>
+    <div class="dock-body hidden" id="dock-watch">
+      <div class="dock-empty"><span>KOL 时间线预热中…</span></div>
+    </div>
+  </aside>
+
+</div>
+
+<div class="modal-backdrop hidden" id="modal-backdrop">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="/i18n.js"></script>
+<script src="/chart.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

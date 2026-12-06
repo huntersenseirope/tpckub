@@ -1,0 +1,32 @@
+{
+  "_说明": "把这个文件复制成 config.json 再填。也可以完全不填 —— 不填就是纯规则引擎模式。",
+  "_也可以用环境变量": "ANTHROPIC_API_KEY / OPENAI_API_KEY / MEMEX_AGENT_AI_MODEL / MEMEX_AGENT_AI_BASE_URL / GMGN_API_KEY",
+
+  "ai": {
+    "enabled": false,
+    "provider": "anthropic",
+    "api_key": "",
+    "base_url": "",
+    "model": "",
+    "max_tokens": 1200,
+    "temperature": 0.3,
+    "timeout": 60,
+
+    "use_for_intent": true,
+    "use_for_narrative": true,
+    "use_for_chat": true
+  },
+
+  "_数据源说明": "GMGN 官方 OpenAPI。不填就走公开端点，功能完整。**只有 api key，没有私钥字段** —— 私钥是交易签名凭证，本项目只读、不做写操作。也可用环境变量 GMGN_API_KEY。",
+
+  "data_source": {
+    "gmgn_api_key": "",
+    "prefer_official": true
+  },
+
+  "analysis": {
+    "mention_window_hours": 24,
+    "kol_warm_limit": 140,
+    "top_discussion": 8
+  }
+}

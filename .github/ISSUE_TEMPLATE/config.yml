@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 六项技能的打分口径
+    url: https://github.com/Edwardchennnn/MemeX-Agent/blob/main/SKILLS.md
+    about: 提「分数不对」之前先看这里，每一条扣分的原因都写明了
+  - name: 全链路产品逻辑文档
+    url: https://github.com/Edwardchennnn/MemeX-Agent/blob/main/PIPELINE.html
+    about: 数据从哪来、怎么流、为什么这么设计（含踩过的坑）

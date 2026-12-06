@@ -1,0 +1,85 @@
+{
+  "manifest_version": 3,
+  "name": "MemeX Agent · BSC 链上分析",
+  "version": "1.2.6",
+  "description": "在网页上唤出可拖动缩放的分析悬浮窗：CA 安全、前排地址、聪明钱、K线、X 叙事、Binance Alpha 催化剂，以及钱包画像（盈亏 / 打法 / 风险，支持 GMGN / Fomo / Axiom / Padre 等终端）。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "MemeX Agent（点击唤出悬浮窗）",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "https://gmgn.ai/*",
+    "https://openapi.gmgn.ai/*",
+    "https://www.binance.com/*",
+    "https://syndication.twitter.com/*",
+    "https://cdn.syndication.twimg.com/*",
+    "https://search.brave.com/*",
+    "https://www.bing.com/*",
+    "https://duckduckgo.com/*",
+    "https://html.duckduckgo.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gmgn.ai/*",
+        "https://*.gmgn.ai/*"
+      ],
+      "js": [
+        "origin-guard.js",
+        "content.js"
+      ],
+      "css": [
+        "overlay.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "panel.html",
+        "overlay.css",
+        "icons/*"
+      ],
+      "matches": [
+        "https://gmgn.ai/*",
+        "https://*.gmgn.ai/*"
+      ]
+    }
+  ],
+  "commands": {
+    "toggle-panel": {
+      "suggested_key": {
+        "default": "Alt+G",
+        "mac": "Alt+G"
+      },
+      "description": "显示/隐藏 MemeX Agent 悬浮窗"
+    }
+  }
+}

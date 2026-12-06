@@ -1,0 +1,59 @@
+name: Bug 报告
+description: 分析结果不对、界面出问题、或者干脆跑不起来
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        写清楚「哪种形态 + 哪个 CA」这两件事，基本就能复现了。
+        **不要贴 API Key、token 或私钥** —— 日志里如果有，先打码。
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 运行形态
+      description: 两套实现的代码路径完全不同，这决定了该查哪个文件
+      options:
+        - Chrome 扩展 · 内置引擎（默认，extension/core/*.js）
+        - Chrome 扩展 · 接本地服务（extension → 127.0.0.1:8899）
+        - 本地服务 + 网页端（python3 server.py）
+    validations:
+      required: true
+
+  - type: input
+    id: ca
+    attributes:
+      label: 合约地址 / 查询内容
+      description: 贴上你输入的原文。CA 类问题没有这个基本查不了
+      placeholder: 0xbeea1d618e533a387d941f58a7d4c9b7bd377777
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望 vs 实际
+      description: |
+        打分类问题请说明你认为哪一项算错了，以及依据。
+        六项技能的每条扣分都写了原因，对照着说更快。
+      placeholder: |
+        期望：前排地址应该是 40 分左右（前排还握着 18% 流通盘）
+        实际：给了 73 分，判定「前排已出清」
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 报错信息
+      description: |
+        · 扩展：右键面板 → 检查 → Console
+        · 网页端：浏览器 Console + 终端里 server.py 的输出
+        贴之前先确认没有 Key
+      render: text
+
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      placeholder: macOS 15.5 · Chrome 131 · Python 3.9.6

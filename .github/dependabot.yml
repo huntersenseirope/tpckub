@@ -1,0 +1,8 @@
+# 这个项目零第三方依赖（Python 只用标准库，前端无 package.json），
+# 所以没有 npm / pip 生态可扫。只让 dependabot 盯 GitHub Actions 的版本。
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

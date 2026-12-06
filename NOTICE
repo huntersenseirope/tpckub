@@ -1,0 +1,127 @@
+MemeX Agent
+Copyright (C) 2026 Edwardchennnn
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License along
+with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+---------------------------------------------------------------------------
+Why AGPL and not MIT
+---------------------------------------------------------------------------
+
+This project is a Chrome extension loaded in developer mode — it is not
+reviewed by any store. Under a permissive licence anyone could fork it, add
+wallet-signing code, rename it, and redistribute it while the original
+project's "never touches your private key" promise still travels with the name.
+AGPL does not prevent that outright, but it removes the incentive: a derivative
+must ship its source under the same terms, so the added code is visible.
+
+Section 13 matters here too. Running a modified version as a network service
+obliges the operator to offer that modified source to its users. A hosted
+"MemeX Agent" that quietly changed the scoring rules cannot stay closed.
+
+---------------------------------------------------------------------------
+Additional permission for the skillmarket-demos contribution
+---------------------------------------------------------------------------
+
+The single-file demo page contributed to
+https://github.com/GMGNAI/skillmarket-demos
+(the bundled `memex/static/index.html`, which inlines this project's
+`extension/core/*.js`) is ALSO offered under the MIT Licence, at the
+recipient's option.
+
+Rationale: that repository carries no licence of its own, and an AGPL-only
+contribution would place its maintainers under obligations they never asked
+for. A contribution should not be a liability for the person accepting it.
+This additional permission covers that bundled file only; the rest of this
+project remains AGPL-3.0-or-later.
+
+MIT Licence text for that file:
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+---------------------------------------------------------------------------
+What the licence change does not do
+---------------------------------------------------------------------------
+
+Anyone who obtained a copy while this project was under MIT keeps their MIT
+rights to that copy, permanently. A licence change is not retroactive. It
+governs copies distributed from this point on.
+
+---------------------------------------------------------------------------
+Third-party components
+---------------------------------------------------------------------------
+
+Inter Variable (web/fonts/, extension/ui/fonts/)
+  Copyright (c) 2016 The Inter Project Authors
+  Licensed under the SIL Open Font License 1.1.
+  Full text: web/fonts/LICENSE-Inter.txt
+
+  The OFL is a separate licence from this project's AGPL — bundling the font
+  does not place it under AGPL, and AGPL does not place obligations on the
+  font. Two points the OFL requires of anyone redistributing these files:
+
+    · the licence text must travel with the font (hence the file above), and
+    · "Inter" is a Reserved Font Name — a modified version may not be
+      distributed under that name.
+
+  The single-file demo build embeds the primary face as a base64 data: URI.
+  That is redistribution, so any build shipped to third parties should carry
+  the OFL text alongside it.
+
+IBM Plex Mono, Bold, Latin subset (web/fonts/, extension/ui/fonts/)
+  Copyright (c) 2017 IBM Corp.
+  Licensed under the SIL Open Font License 1.1.
+  Full text: web/fonts/LICENSE-IBMPlexMono.txt
+
+  Used for one thing only: the "GMGN" wordmark on the top-bar API-entry
+  button, because GMGN's own visual specification designates IBM Plex Mono
+  as the brand typeface. "Plex" is a Reserved Font Name under the OFL — a
+  modified version may not be distributed under that name. As with Inter,
+  the single-file demo build embeds this face as a base64 data: URI, which
+  is redistribution, so the OFL text must travel with any such build.
+
+GMGN crocodile logo (assets/brand/gmgn_logo_croc.png, and inlined as a
+base64 data: URI in web/styles.css and extension/ui/styles.css)
+  Copyright and trademark: GMGN. NOT licensed under this project's AGPL.
+
+  This is a brand asset, not source code. It is included so the top-bar
+  button that links back to GMGN's own API page carries GMGN's real mark
+  rather than a lookalike. Two consequences worth stating plainly:
+
+    · The AGPL grant in LICENSE covers this project's code. It does not
+      grant anyone rights to GMGN's logo or name. A fork may redistribute
+      the code freely; using the mark to imply GMGN endorses that fork is
+      a trademark matter, not a copyright one.
+    · The file is a byte-for-byte copy of the official asset. GMGN's own
+      brand guidance forbids redrawing the mark, so it must not be edited,
+      recoloured, or replaced with a hand-drawn approximation. (An earlier
+      revision of this project shipped exactly such a hand-drawn stand-in —
+      of the wrong animal — which is why this note exists.)
+
+No other third-party code is bundled. The project has no npm or pip
+dependencies — everything else here is first-party.

@@ -1,0 +1,1668 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+<title>MemeX Agent 链路手册</title>
+
+<style>
+/* ============================================================
+   Tokens — 浅色为基准，两个深色分支只覆盖变量
+   琥珀 = 结构与导航（BNB 链的颜色）
+   绿/红 = 只做语义（计分/拒绝、涨/跌），不当装饰
+   ============================================================ */
+:root{
+  --ground:#F5F4F1;
+  --surface:#FFFFFF;
+  --surface-2:#FAF9F6;
+  --ink:#17191B;
+  --ink-2:#3D4145;
+  --muted:#6A6E71;
+  --faint:#94989B;
+  --hair:#E3E1DC;
+  --hair-2:#EDEBE6;
+
+  --amber:#946305;
+  --amber-bright:#A56D07;
+  --amber-wash:rgba(148,99,5,.10);
+  --amber-edge:rgba(148,99,5,.30);
+
+  --pass:#1B6E45;
+  --pass-wash:rgba(27,110,69,.10);
+  --fail:#A8353A;
+  --fail-wash:rgba(168,53,58,.09);
+  --warn:#8A6512;
+  --warn-wash:rgba(138,101,18,.10);
+
+  --code-bg:#F1EFEA;
+  --shadow:0 1px 2px rgba(23,25,27,.05), 0 8px 24px rgba(23,25,27,.05);
+
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,
+         "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono","Roboto Mono",
+         "PingFang SC",monospace;
+  --measure:69ch;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#131416;
+    --surface:#191A1C;
+    --surface-2:#1E2022;
+    --ink:#E8E9E7;
+    --ink-2:#C4C7C6;
+    --muted:#8B9095;
+    --faint:#6B7075;
+    --hair:#26282B;
+    --hair-2:#202225;
+    --amber:#F0B90E;
+    --amber-bright:#FFCB33;
+    --amber-wash:rgba(240,185,14,.11);
+    --amber-edge:rgba(240,185,14,.30);
+    --pass:#46B87D;
+    --pass-wash:rgba(70,184,125,.13);
+    --fail:#DE5759;
+    --fail-wash:rgba(222,87,89,.13);
+    --warn:#E0A83A;
+    --warn-wash:rgba(224,168,58,.12);
+    --code-bg:#1F2124;
+    --shadow:0 1px 2px rgba(0,0,0,.34), 0 10px 30px rgba(0,0,0,.30);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#131416;
+  --surface:#191A1C;
+  --surface-2:#1E2022;
+  --ink:#E8E9E7;
+  --ink-2:#C4C7C6;
+  --muted:#8B9095;
+  --faint:#6B7075;
+  --hair:#26282B;
+  --hair-2:#202225;
+  --amber:#F0B90E;
+  --amber-bright:#FFCB33;
+  --amber-wash:rgba(240,185,14,.11);
+  --amber-edge:rgba(240,185,14,.30);
+  --pass:#46B87D;
+  --pass-wash:rgba(70,184,125,.13);
+  --fail:#DE5759;
+  --fail-wash:rgba(222,87,89,.13);
+  --warn:#E0A83A;
+  --warn-wash:rgba(224,168,58,.12);
+  --code-bg:#1F2124;
+  --shadow:0 1px 2px rgba(0,0,0,.34), 0 10px 30px rgba(0,0,0,.30);
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--amber-wash);}
+a{color:var(--amber-bright);text-underline-offset:3px;text-decoration-thickness:1px;}
+a:focus-visible,button:focus-visible{outline:2px solid var(--amber-bright);outline-offset:2px;}
+
+/* ---------------- shell ---------------- */
+.shell{
+  max-width:1180px;margin:0 auto;padding:0 28px 120px;
+  display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px;
+  align-items:start;
+}
+@media (max-width:960px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0;}
+  .toc{display:none;}
+}
+
+/* ---------------- masthead ---------------- */
+.masthead{grid-column:1/-1;padding:76px 0 40px;border-bottom:1px solid var(--hair);}
+.eyebrow{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--amber);display:flex;align-items:center;gap:10px;margin-bottom:20px;
+}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--hair);max-width:340px;}
+h1{
+  font-size:clamp(34px,5.2vw,54px);line-height:1.06;letter-spacing:-.028em;
+  font-weight:680;margin:0 0 18px;text-wrap:balance;
+}
+.standfirst{
+  font-size:18.5px;line-height:1.62;color:var(--ink-2);max-width:60ch;margin:0 0 34px;
+}
+.standfirst b{font-weight:620;color:var(--ink);}
+
+.figures{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));
+  gap:1px;background:var(--hair);border:1px solid var(--hair);border-radius:3px;
+  overflow:hidden;
+}
+.fig{background:var(--surface);padding:15px 16px;}
+.fig dt{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--faint);margin:0 0 7px;
+}
+.fig dd{
+  margin:0;font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:-.02em;
+  color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1;
+}
+.fig dd small{font-size:12px;font-weight:400;color:var(--muted);letter-spacing:0;}
+
+/* ---------------- toc ---------------- */
+.toc{position:sticky;top:36px;padding-top:52px;}
+.toc-title{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--faint);margin:0 0 14px;
+}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;}
+.toc a{
+  display:flex;gap:10px;padding:5px 10px 5px 11px;border-left:2px solid var(--hair);
+  color:var(--muted);text-decoration:none;font-size:13.5px;line-height:1.45;
+  transition:color .15s,border-color .15s,background .15s;
+}
+.toc a:hover{color:var(--ink);border-left-color:var(--amber-bright);background:var(--amber-wash);}
+.toc a i{
+  font-style:normal;font-family:var(--mono);font-size:11px;color:var(--faint);
+  padding-top:2px;font-variant-numeric:tabular-nums;
+}
+
+/* ---------------- sections ---------------- */
+main{padding-top:52px;display:flex;flex-direction:column;gap:64px;min-width:0;}
+section{scroll-margin-top:24px;}
+.sec-head{display:flex;gap:14px;align-items:baseline;margin-bottom:8px;}
+.sec-num{
+  font-family:var(--mono);font-size:12px;font-weight:600;color:var(--amber);
+  letter-spacing:.04em;padding-top:3px;
+}
+h2{
+  font-size:26px;line-height:1.22;letter-spacing:-.022em;font-weight:660;margin:0;
+  text-wrap:balance;
+}
+.sec-sub{
+  color:var(--muted);font-size:15px;margin:0 0 26px 40px;max-width:var(--measure);
+}
+@media (max-width:640px){.sec-sub{margin-left:0;}}
+h3{
+  font-size:16.5px;font-weight:640;letter-spacing:-.012em;margin:34px 0 12px;
+  display:flex;align-items:baseline;gap:9px;
+}
+h3 .tag{
+  font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.06em;
+  padding:2px 7px;border-radius:3px;background:var(--amber-wash);color:var(--amber);
+  border:1px solid var(--amber-edge);
+}
+p{margin:0 0 15px;max-width:var(--measure);}
+p.wide{max-width:none;}
+ul,ol.body{margin:0 0 16px;padding-left:20px;max-width:var(--measure);}
+li{margin:5px 0;}
+strong{font-weight:620;}
+code{
+  font-family:var(--mono);font-size:.855em;background:var(--code-bg);
+  padding:1.5px 5px;border-radius:3px;color:var(--ink-2);
+}
+.note{
+  border-left:2px solid var(--amber-bright);background:var(--amber-wash);
+  padding:14px 18px;margin:0 0 18px;max-width:var(--measure);border-radius:0 3px 3px 0;
+}
+.note p:last-child{margin-bottom:0;}
+.note .lead{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--amber);display:block;margin-bottom:6px;
+}
+
+/* ---------------- data blocks ---------------- */
+.block{
+  border:1px solid var(--hair);border-radius:4px;background:var(--surface);
+  overflow:hidden;margin:0 0 20px;box-shadow:var(--shadow);
+}
+.block-head{
+  padding:11px 16px;border-bottom:1px solid var(--hair);background:var(--surface-2);
+  font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);display:flex;justify-content:space-between;gap:12px;align-items:center;
+}
+.block-head em{font-style:normal;text-transform:none;letter-spacing:0;color:var(--faint);}
+.scroll{overflow-x:auto;}
+table{
+  width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.5;
+}
+th{
+  text-align:left;font-weight:600;color:var(--muted);padding:9px 16px;
+  border-bottom:1px solid var(--hair);white-space:nowrap;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+}
+td{padding:10px 16px;border-bottom:1px solid var(--hair-2);vertical-align:top;}
+tr:last-child td{border-bottom:0;}
+td.mono,th.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px;}
+td.nowrap{white-space:nowrap;}
+tbody tr:hover{background:var(--surface-2);}
+
+.pill{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:600;
+  padding:2px 7px;border-radius:3px;white-space:nowrap;line-height:1.5;
+}
+.pill.pass{background:var(--pass-wash);color:var(--pass);}
+.pill.fail{background:var(--fail-wash);color:var(--fail);}
+.pill.warn{background:var(--warn-wash);color:var(--warn);}
+.pill.neutral{background:var(--code-bg);color:var(--muted);}
+
+pre{
+  margin:0 0 20px;padding:16px 18px;background:var(--surface);border:1px solid var(--hair);
+  border-radius:4px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;
+  line-height:1.65;color:var(--ink-2);box-shadow:var(--shadow);
+}
+pre b{color:var(--amber);font-weight:600;}
+pre i{color:var(--faint);font-style:normal;}
+
+/* weight bars */
+.weights{display:flex;flex-direction:column;gap:9px;margin:0 0 22px;}
+.wrow{display:flex;align-items:center;gap:13px;}
+.wrow .name{
+  width:150px;flex:none;font-size:14px;font-weight:560;
+}
+.wrow .track{
+  flex:1;height:8px;border-radius:2px;background:var(--hair);overflow:hidden;min-width:60px;
+}
+.wrow .fill{height:100%;background:var(--amber-bright);border-radius:2px;}
+.wrow .pct{
+  width:44px;text-align:right;flex:none;font-family:var(--mono);font-size:12.5px;
+  font-variant-numeric:tabular-nums;color:var(--muted);
+}
+
+/* figures */
+figure{margin:0 0 22px;}
+figure svg{display:block;width:100%;max-width:100%;height:auto;color:var(--ink-2);}
+figcaption{
+  margin-top:11px;font-size:13px;color:var(--muted);max-width:var(--measure);
+  line-height:1.6;
+}
+.figwrap{
+  border:1px solid var(--hair);border-radius:4px;background:var(--surface);
+  padding:22px 20px;overflow-x:auto;box-shadow:var(--shadow);
+}
+.svg-fill-surface{fill:var(--surface-2);}
+.svg-hair{stroke:var(--hair);}
+.svg-amber{color:var(--amber-bright);}
+
+footer{
+  grid-column:1/-1;margin-top:80px;padding-top:26px;border-top:1px solid var(--hair);
+  color:var(--faint);font-size:13px;display:flex;flex-wrap:wrap;gap:16px;
+  justify-content:space-between;
+}
+footer code{background:none;padding:0;color:var(--muted);}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;}
+}
+</style>
+
+<div class="shell">
+
+  <header class="masthead">
+    <div class="eyebrow">MemeX · BSC 链上分析 Agent · 产品链路</div>
+    <h1>MemeX Agent 链路手册</h1>
+    <p class="standfirst">
+      从一个 <code>0x…</code> 到一张综合评分卡，中间经过 9 路并发取数、6 个确定性技能、
+      3 路社媒信息合流。这份文档记录<b>每一步的判定依据</b>和<b>每一个不显然的取舍</b>——
+      尤其是那些踩坑之后才定下来的规则。
+    </p>
+    <dl class="figures">
+      <div class="fig"><dt>分析技能</dt><dd>6 <small>个</small></dd></div>
+      <div class="fig"><dt>行情端点</dt><dd>10 <small>个</small></dd></div>
+      <div class="fig"><dt>KOL 池</dt><dd>198 <small>人</small></dd></div>
+      <div class="fig"><dt>Alpha 名单</dt><dd>488 <small>个 BSC</small></dd></div>
+      <div class="fig"><dt>热点窗口</dt><dd>24 <small>小时</small></dd></div>
+      <div class="fig"><dt>缓存命中</dt><dd>1.4 <small>秒</small></dd></div>
+      <div class="fig"><dt>冷启动</dt><dd>4.8 <small>秒</small></dd></div>
+    </dl>
+  </header>
+
+  <nav class="toc" aria-label="目录">
+    <p class="toc-title">目录</p>
+    <ol>
+      <li><a href="#s0"><i>00</i><span>产品边界</span></a></li>
+      <li><a href="#s1"><i>01</i><span>全链路时序</span></a></li>
+      <li><a href="#s2"><i>02</i><span>分层与文件</span></a></li>
+      <li><a href="#s3"><i>03</i><span>链上数据层</span></a></li>
+      <li><a href="#s4"><i>04</i><span>社媒数据层</span></a></li>
+      <li><a href="#s5"><i>05</i><span>意图路由</span></a></li>
+      <li><a href="#s6"><i>06</i><span>六个技能</span></a></li>
+      <li><a href="#s6b"><i>06+</i><span>催化剂 · Alpha</span></a></li>
+      <li><a href="#s7"><i>07</i><span>叙事三路合流</span></a></li>
+      <li><a href="#s8"><i>08</i><span>限流治理</span></a></li>
+      <li><a href="#s9"><i>09</i><span>数据契约</span></a></li>
+      <li><a href="#s9b"><i>09+</i><span>AI 接口预留</span></a></li>
+      <li><a href="#s9c"><i>09++</i><span>Chrome 扩展</span></a></li>
+      <li><a href="#s9d"><i>09+++</i><span>界面与主题</span></a></li>
+      <li><a href="#s10"><i>10</i><span>配置与运维</span></a></li>
+      <li><a href="#s11"><i>11</i><span>已知边界</span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <!-- ══════════ 00 ══════════ -->
+    <section id="s0">
+      <div class="sec-head"><span class="sec-num">00</span><h2>产品边界</h2></div>
+      <p class="sec-sub">先说清楚它是什么、不是什么，后面所有取舍才有参照系。</p>
+
+      <p><strong>是什么。</strong>一个跑在本机的对话式链上分析 Agent，只做 BSC。
+      把合约地址、钱包地址、<code>$符号</code> 或 <code>@推特号</code> 丢进去，
+      它并发拉取 公开链上数据与 X 公开时间线，跑五项确定性技能，
+      输出可解释的综合评分与结构化卡片。</p>
+
+      <p><strong>不是什么。</strong>不是 LLM 推理引擎——<strong>默认一行 AI 请求都不发</strong>，
+      所有结论由规则产生，每一条扣分都写明原因（AI 接口是预留的可选层，见 §09+）；
+      不是交易工具，不下单、不碰私钥；不是 上游数据源的镜像——
+      <strong>上游自己算的喊单数与广场提及一律不采信</strong>，
+      社媒结论必须回 X 原文验证。</p>
+
+      <div class="note">
+        <span class="lead">为什么坚持规则引擎</span>
+        <p>可解释、可复现、零 API 成本。代价是不做跨维度自由推理。
+        技能层与数据层是干净的，要换 LLM 大脑只需替换意图路由 <code>agent.route()</code>，
+        <code>skills.py</code> 与数据层原样复用。</p>
+      </div>
+
+      <h3>零依赖</h3>
+      <p>后端只用 Python 标准库（<code>http.server</code> + <code>urllib</code>），
+      前端是原生 HTML/CSS/JS，不需要 Node、不需要构建、不需要 <code>pip install</code>。
+      整个产品是 <code>python3 server.py</code> 一条命令。</p>
+    </section>
+
+    <!-- ══════════ 01 ══════════ -->
+    <section id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>全链路时序</h2></div>
+      <p class="sec-sub">一次完整 CA 分析从输入到最后一张卡片，中间发生了什么、各段花多久。</p>
+
+      <figure>
+        <div class="figwrap">
+          <svg viewBox="0 0 900 330" role="img"
+               aria-label="一次 CA 分析的时序：浏览器发起 SSE，服务端先取代币基础信息判定是代币还是钱包，再以 9 路并发拉取链上数据与全网搜索，然后顺序执行五个技能，每个技能完成即推送一张卡片，最后合成综合评分与结论文本">
+            <defs>
+              <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5"
+                      markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+              </marker>
+              <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5"
+                      markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="var(--amber-bright)"/>
+              </marker>
+            </defs>
+
+            <!-- lanes -->
+            <text x="0" y="20" font-family="ui-monospace,Menlo,monospace" font-size="10.5"
+                  fill="currentColor" opacity=".55">浏览器</text>
+            <text x="0" y="112" font-family="ui-monospace,Menlo,monospace" font-size="10.5"
+                  fill="currentColor" opacity=".55">编排层</text>
+            <text x="0" y="204" font-family="ui-monospace,Menlo,monospace" font-size="10.5"
+                  fill="currentColor" opacity=".55">数据层</text>
+            <text x="0" y="296" font-family="ui-monospace,Menlo,monospace" font-size="10.5"
+                  fill="currentColor" opacity=".55">技能层</text>
+            <line x1="0" y1="30" x2="900" y2="30" stroke="currentColor" opacity=".12"/>
+            <line x1="0" y1="122" x2="900" y2="122" stroke="currentColor" opacity=".12"/>
+            <line x1="0" y1="214" x2="900" y2="214" stroke="currentColor" opacity=".12"/>
+
+            <!-- browser -->
+            <rect x="56" y="40" width="150" height="34" rx="3"
+                  class="svg-fill-surface" stroke="currentColor" stroke-opacity=".3"/>
+            <text x="131" y="61" text-anchor="middle" font-size="12" fill="currentColor">
+              输入 0x… ／ 关键词</text>
+            <line x1="131" y1="74" x2="131" y2="132" stroke="currentColor" stroke-opacity=".5"
+                  marker-end="url(#ar)"/>
+            <text x="139" y="100" font-size="10.5" fill="currentColor" opacity=".65"
+                  font-family="ui-monospace,Menlo,monospace">GET /api/agent (SSE)</text>
+
+            <!-- route -->
+            <rect x="56" y="132" width="150" height="34" rx="3"
+                  class="svg-fill-surface" stroke="currentColor" stroke-opacity=".3"/>
+            <text x="131" y="153" text-anchor="middle" font-size="12" fill="currentColor">
+              意图路由</text>
+
+            <!-- token info -->
+            <line x1="206" y1="149" x2="252" y2="149" stroke="currentColor" stroke-opacity=".5"
+                  marker-end="url(#ar)"/>
+            <rect x="252" y="132" width="126" height="34" rx="3"
+                  class="svg-fill-surface" stroke="currentColor" stroke-opacity=".3"/>
+            <text x="315" y="147" text-anchor="middle" font-size="12" fill="currentColor">
+              基础信息</text>
+            <text x="315" y="160" text-anchor="middle" font-size="10"
+                  fill="currentColor" opacity=".6">代币？钱包？</text>
+            <text x="315" y="182" text-anchor="middle" font-size="10.5"
+                  font-family="ui-monospace,Menlo,monospace"
+                  fill="var(--amber-bright)">0.6s</text>
+
+            <!-- fanout -->
+            <line x1="378" y1="149" x2="424" y2="149" stroke="var(--amber-bright)"
+                  stroke-width="1.6" marker-end="url(#arA)"/>
+            <rect x="424" y="126" width="196" height="46" rx="3" fill="var(--amber-wash)"
+                  stroke="var(--amber-edge)"/>
+            <text x="522" y="144" text-anchor="middle" font-size="12" font-weight="600"
+                  fill="currentColor">9 路并发取数</text>
+            <text x="522" y="160" text-anchor="middle" font-size="10"
+                  fill="currentColor" opacity=".7">ThreadPoolExecutor(8)</text>
+
+            <!-- data layer boxes -->
+            <line x1="500" y1="172" x2="500" y2="224" stroke="currentColor" stroke-opacity=".45"
+                  marker-end="url(#ar)"/>
+            <line x1="580" y1="172" x2="640" y2="224" stroke="currentColor" stroke-opacity=".45"
+                  marker-end="url(#ar)"/>
+            <rect x="404" y="224" width="192" height="36" rx="3"
+                  class="svg-fill-surface" stroke="currentColor" stroke-opacity=".3"/>
+            <text x="500" y="240" text-anchor="middle" font-size="11.5" fill="currentColor">
+              行情源 · 8 个端点</text>
+            <text x="500" y="253" text-anchor="middle" font-size="10"
+                  fill="currentColor" opacity=".6">风控 / 前排 / 持仓 / K线 / 成交</text>
+
+            <rect x="612" y="224" width="176" height="36" rx="3"
+                  class="svg-fill-surface" stroke="currentColor" stroke-opacity=".3"/>
+            <text x="700" y="240" text-anchor="middle" font-size="11.5" fill="currentColor">
+              全网搜索</text>
+            <text x="700" y="253" text-anchor="middle" font-size="10"
+                  fill="currentColor" opacity=".6">Brave / Bing，缓存优先</text>
+
+            <!-- skills -->
+            <line x1="620" y1="149" x2="672" y2="149" stroke="var(--amber-bright)"
+                  stroke-width="1.6" marker-end="url(#arA)"/>
+            <rect x="672" y="126" width="212" height="46" rx="3"
+                  class="svg-fill-surface" stroke="currentColor" stroke-opacity=".3"/>
+            <text x="778" y="144" text-anchor="middle" font-size="12" fill="currentColor">
+              五技能顺序执行</text>
+            <text x="778" y="160" text-anchor="middle" font-size="10"
+                  fill="currentColor" opacity=".65">纯函数 · 无 IO · 毫秒级</text>
+
+            <line x1="778" y1="172" x2="778" y2="286" stroke="currentColor" stroke-opacity=".45"
+                  marker-end="url(#ar)"/>
+            <rect x="656" y="286" width="244" height="34" rx="3" fill="var(--amber-wash)"
+                  stroke="var(--amber-edge)"/>
+            <text x="778" y="307" text-anchor="middle" font-size="12" fill="currentColor">
+              加权合成 → 综合分 + 结论</text>
+
+            <!-- SSE back -->
+            <path d="M672 143 C 640 96, 300 96, 214 57" fill="none" stroke="var(--amber-bright)"
+                  stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arA)"/>
+            <text x="430" y="88" text-anchor="middle" font-size="10.5"
+                  font-family="ui-monospace,Menlo,monospace" fill="var(--amber-bright)">
+              每完成一步就推一个 step / card 事件</text>
+          </svg>
+        </div>
+        <figcaption>
+          实线是同步调用，虚线是 SSE 回推。关键设计：技能层不做 IO——所有网络请求在
+          9 路并发块里一次打完，技能只吃内存里的数据，所以五个技能加起来是毫秒级。
+          用户看到的进度条来自服务端每完成一步就推一个事件，不是前端模拟的。
+        </figcaption>
+      </figure>
+
+      <div class="block">
+        <div class="block-head"><span>实测耗时</span><em>2026-08-18 本机</em></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>场景</th><th>耗时</th><th>瓶颈在哪</th></tr></thead>
+            <tbody>
+              <tr><td>缓存命中（搜索已缓存）</td><td class="mono">1.3 – 2.2s</td>
+                  <td>9 路并发，取决于最慢端点</td></tr>
+              <tr><td>冷启动（首次搜某个 CA）</td><td class="mono">3.5 – 4.8s</td>
+                  <td>Bing 5 个问法串行走闸门</td></tr>
+              <tr><td>聚焦查询（只跑单个技能）</td><td class="mono">1.3 – 1.5s</td>
+                  <td>只拉该技能需要的数据</td></tr>
+              <tr><td>并发 4 个分析</td><td class="mono">1.9s 墙钟</td>
+                  <td>互不阻塞，闸门按优先级让路</td></tr>
+              <tr><td>串行 8 个分析</td><td class="mono">25.6s 总 / 最慢 4.8s</td>
+                  <td>无累积卡顿</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 02 ══════════ -->
+    <section id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>分层与文件</h2></div>
+      <p class="sec-sub">四层，每层只依赖下一层。换掉任何一层都不用动其他层。</p>
+
+      <div class="block">
+        <div class="block-head"><span>模块职责</span><em>13 个文件</em></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>层</th><th class="mono">文件</th><th>职责</th><th>可替换性</th></tr></thead>
+            <tbody>
+              <tr><td rowspan="2"><strong>接入</strong></td><td class="mono">server.py</td>
+                  <td>HTTP + SSE，静态文件，10 个 API 路由</td>
+                  <td>标准库 <code>ThreadingHTTPServer</code></td></tr>
+              <tr><td class="mono">web/</td>
+                  <td>原生前端：4 个文件，14 个卡片渲染器，canvas 蜡烛图</td>
+                  <td>无框架无构建</td></tr>
+              <tr><td><strong>编排</strong></td><td class="mono">agent.py</td>
+                  <td>意图路由、并发取数、逐步 yield 事件</td>
+                  <td>换 LLM 只改这里</td></tr>
+              <tr><td><strong>技能</strong></td><td class="mono">skills.py</td>
+                  <td>5 个纯函数 + 加权合成，无 IO 无副作用</td>
+                  <td>可单独调权重/加规则</td></tr>
+              <tr><td rowspan="4"><strong>数据</strong></td><td class="mono">chain_api.py</td>
+                  <td>10 个公开行情端点 + TTL 内存缓存</td>
+                  <td>接口变了只改这一个文件</td></tr>
+              <tr><td class="mono">x_social.py</td>
+                  <td>X 时间线、KOL 池、强框定匹配器、限流闸门</td>
+                  <td>—</td></tr>
+              <tr><td class="mono">x_search.py</td>
+                  <td>三引擎全网搜索、水化、二次校验、慢队列</td>
+                  <td>可加引擎</td></tr>
+              <tr><td class="mono">web2.py</td>
+                  <td>推文外链 → 平台归类 → 跟随短链取标题</td>
+                  <td>可扩平台表</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>磁盘状态</h3>
+      <pre><i>// 全部自动生成，删掉不影响功能，只是要重新预热</i>
+.cache/x/&lt;handle&gt;.json       <b>每个账号的时间线快照</b>  TTL 30min
+.cache/kol_pool.json         <b>链上盈利钱包榜反推的 KOL 种子池</b>  TTL 6h
+.cache/discovered.json       <b>从实际讨论里自动发现的账号</b>  永久累积
+.cache/search/&lt;ca&gt;.json      <b>某个 CA 的聚合搜索结果</b>  TTL 20min
+.cache/search/q/&lt;hash&gt;.json  <b>单条查询语句的结果</b>  有结果 6h / 零结果 20min
+kol_list.json                <b>手工 KOL 名单</b>  UI 里可改</pre>
+    </section>
+
+    <!-- ══════════ 03 ══════════ -->
+    <section id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>链上数据层</h2></div>
+      <p class="sec-sub">全部是抓包 + curl 验证过的 公开行情端点，无需登录。</p>
+
+      <div class="block">
+        <div class="block-head"><span>行情端点</span><em>chain 固定 bsc</em></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>用途</th><th class="mono">路径</th><th class="nowrap">缓存</th>
+              <th>关键字段</th></tr></thead>
+            <tbody>
+              <tr><td>热门榜</td><td class="mono">defi/quotation/v1/rank/bsc/swaps/{tf}</td>
+                  <td class="mono nowrap">20s</td>
+                  <td class="mono">is_honeypot · buy_tax · rug_ratio · smart_degen_count</td></tr>
+              <tr><td>聪明钱钱包榜</td><td class="mono">defi/quotation/v1/rank/bsc/wallets/{p}</td>
+                  <td class="mono nowrap">120s</td>
+                  <td class="mono">twitter_username · realized_profit_{p} · tags</td></tr>
+              <tr><td>钱包周期数据</td><td class="mono">同上（原样取行）</td>
+                <td>钱包画像的<strong>唯一</strong>周期数据来源 —— 单钱包接口
+                <code>wallet_stat</code> 的周期字段实测对所有地址返回 0</td></tr>
+              <tr><td>代币信息</td><td class="mono">POST api/v1/mutil_window_token_info</td>
+                  <td class="mono nowrap">10s</td>
+                  <td class="mono">pool · dev · price（多周期）</td></tr>
+              <tr><td>风险统计</td><td class="mono">api/v1/token_stat/bsc/{ca}</td>
+                  <td class="mono nowrap">30s</td>
+                  <td class="mono">top_rat_trader · bundler · sniper_hold · fresh_wallet_rate</td></tr>
+              <tr><td>持有人构成</td><td class="mono">vas/api/v1/token_holder_stat/bsc/{ca}</td>
+                  <td class="mono nowrap">30s</td>
+                  <td class="mono">smart_degen_count · renowned · bluechip · insider</td></tr>
+              <tr><td><strong>前排地址</strong></td>
+                  <td class="mono">defi/quotation/v1/tokens/top_buyers/bsc/{ca}</td>
+                  <td class="mono nowrap">30s</td>
+                  <td class="mono">statusNow · holderInfo[].tags</td></tr>
+              <tr><td>持仓大户</td><td class="mono">vas/api/v1/token_holders/bsc/{ca}</td>
+                  <td class="mono nowrap">30s</td>
+                  <td class="mono">cost · unrealized_profit · netflow_usd</td></tr>
+              <tr><td>K 线</td><td class="mono">api/v1/token_mcap_candles ／ token_candles</td>
+                  <td class="mono nowrap">15s</td>
+                  <td class="mono">market cap 优先，失败回落 price</td></tr>
+              <tr><td>成交流水</td>
+                  <td class="mono">vas/api/mul-region/token_trades_v2/bsc/{ca}</td>
+                  <td class="mono nowrap">8s</td><td class="mono">maker · event · amount_usd</td></tr>
+              <tr><td>钱包画像</td><td class="mono">api/v1/wallet_stat/bsc/{addr}/{p}</td>
+                  <td class="mono nowrap">60s</td>
+                  <td class="mono">tags · twitter_username · fund_from</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>另一个链上数据源<span class="tag">不限流</span></h3>
+      <div class="block">
+        <div class="scroll">
+          <table>
+            <thead><tr><th>用途</th><th class="mono">端点</th><th class="nowrap">缓存</th>
+              <th>关键字段</th></tr></thead>
+            <tbody>
+              <tr><td>Binance Alpha 全量名单</td>
+                  <td class="mono">binance.com/bapi/defi/v1/public/…/alpha/all/token/list</td>
+                  <td class="mono nowrap">5min</td>
+                  <td class="mono">contractAddress · listingTime · hotTag ·
+                      listingCex · offsell</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="note">
+        <span class="lead">压测结论：上游行情源不是瓶颈</span>
+        <p>48 次并发请求（12 个 CA × 4 端点，8 并发）<strong>0 失败，总 4.3 秒</strong>；
+        清缓存后连打 60 次 <code>token_stat</code>，<strong>0 失败，24.2 秒</strong>。
+        分析变慢从来不是行情源限流，只可能是 X 侧或本地闸门。</p>
+      </div>
+
+      <h3>两个数据语义的坑<span class="tag">踩过</span></h3>
+      <ul>
+        <li><strong><code>statusNow.smart_pos</code> 不是聪明钱名次。</strong>
+        实测返回 <code>1..N</code> 的连续整数——就是有数据的槽位。按字面理解会把整张前排热力图全点亮
+        （70 个格子亮 67 个）。真实身份必须从 <code>holderInfo[].tags</code> /
+        <code>maker_token_tags</code> 取，还要滤掉 <code>gmgn</code> 这种只表示
+        「是 该平台用户」的无效标签。修正后该盘是 9 个聪明钱、32 个狙击手。</li>
+        <li><strong>launchpad 盘的 creator 是平台合约。</strong>
+        flap / four.meme 这类盘的 <code>creator_created_count</code> 动辄上千，
+        当成「Dev 批量发币工作室」会每个盘都误报。有 <code>launchpad_platform</code> 时跳过该规则。</li>
+      </ul>
+    </section>
+
+    <!-- ══════════ 04 ══════════ -->
+    <section id="s4">
+      <div class="sec-head"><span class="sec-num">04</span><h2>社媒数据层</h2></div>
+      <p class="sec-sub">X 没有公开搜索接口，这层的每条通道都是绕出来的。</p>
+
+      <div class="block">
+        <div class="block-head"><span>三条 X 通道</span><em>全部免 API Key</em></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>通道</th><th>能拿到</th><th>限流</th><th>治理方式</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="mono">syndication.twitter.com<br>/srv/timeline-profile</td>
+                <td>某账号最近 ~100 条推文 + 互动数</td>
+                <td><span class="pill fail">严</span> 密集并发 429 一片</td>
+                <td>4s 闸门 + 磁盘缓存 30min + 后台预热</td>
+              </tr>
+              <tr>
+                <td class="mono">cdn.syndication.twimg.com<br>/tweet-result</td>
+                <td>单条推文完整原文 + 真实互动数</td>
+                <td><span class="pill pass">宽</span> 实测 6 并发 0.8s 无 429</td>
+                <td>0.12s 松闸门，可并发水化</td>
+              </tr>
+              <tr>
+                <td>公开搜索引擎<br><em>见 §07</em></td>
+                <td>推文 ID（再回上面的端点水化）</td>
+                <td><span class="pill warn">看引擎</span></td>
+                <td>三引擎分工 + 慢队列</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>KOL 名单：种子 + 自增长</h3>
+      <p>名单不是拍脑袋列名人。<strong>种子</strong>来自 链上盈利钱包榜
+      <code>rank/bsc/wallets/{period}?tag=kol|renowned|smart_degen</code>——
+      每个钱包带它绑定的 X 账号，是<strong>链上实盘验证过赚钱的打狗玩家</strong>。
+      3 个 tag × 3 个周期去重后约 <strong>198 人</strong>，按已实现盈利排序，每 6 小时刷新。
+      实测 syndication 可读率约 6~7 成。</p>
+
+      <p><strong>自增长</strong>：全网搜索里凡是用硬凭据（CA / <code>$符号</code>）聊过某个盘的账号，
+      自动记进 <code>discovered.json</code>，按「聊过几个不同的盘」排序——
+      聊得多的更像真·打狗号，而不是一次性喊单。</p>
+
+      <pre>最终监控名单 = <b>手工名单</b>（kol_list.json，永远优先）
+              + <b>自动发现</b>（最多 20 个）
+              + <b>链上盈利种子池</b>（按盈利填满）
+              ≤ MEMEX_AGENT_KOL_WARM <i>（默认 140）</i>
+
+后台预热：4s 一个账号，一轮约 10 分钟；缓存 TTL 30 分钟，跟得上。
+前台请求<b>永不阻塞</b>——取不到闸门就用旧缓存，并把该账号插进预热优先队列。</pre>
+    </section>
+
+    <!-- ══════════ 05 ══════════ -->
+    <section id="s5">
+      <div class="sec-head"><span class="sec-num">05</span><h2>意图路由</h2></div>
+      <p class="sec-sub">没有 LLM，「Agent 感」来自三件事：意图路由、可见的思考链、结构化产出。</p>
+
+      <div class="block">
+        <div class="block-head"><span>识别顺序</span><em>自上而下，先命中先返回</em></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="nowrap">优先级</th><th>输入形态</th><th>意图</th><th>行为</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="mono">0x + 40 hex</td>
+                  <td class="mono">token</td>
+                  <td>代币全量分析；拉不到代币信息则自动转钱包画像</td></tr>
+              <tr><td class="mono">2</td><td class="mono">$SYMBOL</td><td class="mono">symbol</td>
+                  <td>热门榜符号匹配，多个则出选择卡（支持中文 ticker）</td></tr>
+              <tr><td class="mono">3</td><td class="mono">@handle ／ x.com/…</td>
+                  <td class="mono">x_profile</td><td>账号叙事画像 + 时间线提到的标的</td></tr>
+              <tr><td class="mono">4</td><td>聪明钱榜 / 跟单 / 盈利钱包</td>
+                  <td class="mono">smart_rank</td><td>钱包盈利排行</td></tr>
+              <tr><td class="mono">4.5</td><td>Alpha 新上 / 刚上alpha / 新上所</td>
+                  <td class="mono">alpha</td><td>近 N 小时上 Alpha 的代币，默认 72h</td></tr>
+              <tr><td class="mono">5</td><td>热门 / 榜 / 飙升 / 扫盘</td>
+                  <td class="mono">trending</td><td>榜单 + 自动风险打标</td></tr>
+              <tr><td class="mono">6</td><td>帮助 / 能做什么</td><td class="mono">help</td>
+                  <td>技能说明卡</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="note">
+        <span class="lead">顺序有讲究</span>
+        <p>「聪明钱榜」里含「榜」字，必须排在 trending 判定之前，否则会被路由到热门榜。
+        这类顺序依赖在代码里有注释标注。</p>
+      </div>
+
+      <h3>关键词降级：只跑一个技能</h3>
+      <p>输入里带上关键词就只跑对应技能，<strong>且不出综合分</strong>——
+      单项分不该被当成整体判断。</p>
+      <pre>0x… <b>前排跑了没</b>   → early_buyers   0x… <b>看下K线</b>   → kline
+0x… <b>聪明钱</b>       → smart_money    0x… <b>安全吗</b>    → ca_audit
+0x… <b>叙事热度</b>     → x_narrative   0x… <b>alpha</b>      → catalyst</pre>
+    </section>
+
+    <!-- ══════════ 06 ══════════ -->
+    <section id="s6">
+      <div class="sec-head"><span class="sec-num">06</span><h2>六个技能</h2></div>
+      <p class="sec-sub">每个是纯函数：吃原始数据，吐 score / verdict / signals / metrics。
+      信号分 good · warn · bad · info 四级，每条扣分都写明原因。</p>
+
+      <div class="weights" role="img" aria-label="五个技能的权重：CA 安全审计 34%，聪明钱结构 22%，前排地址 19%，K 线形态 15%，X 叙事热度 10%">
+        <div class="wrow"><span class="name">CA 安全审计</span>
+          <span class="track"><span class="fill" style="width:100%"></span></span>
+          <span class="pct">34%</span></div>
+        <div class="wrow"><span class="name">聪明钱结构</span>
+          <span class="track"><span class="fill" style="width:64.7%"></span></span>
+          <span class="pct">22%</span></div>
+        <div class="wrow"><span class="name">前排地址</span>
+          <span class="track"><span class="fill" style="width:55.9%"></span></span>
+          <span class="pct">19%</span></div>
+        <div class="wrow"><span class="name">K 线形态</span>
+          <span class="track"><span class="fill" style="width:44.1%"></span></span>
+          <span class="pct">15%</span></div>
+        <div class="wrow"><span class="name">X 叙事热度</span>
+          <span class="track"><span class="fill" style="width:29.4%"></span></span>
+          <span class="pct">10%</span></div>
+        <div class="wrow"><span class="name">催化剂 · Alpha</span>
+          <span class="track"><span class="fill"
+            style="width:47%;background:repeating-linear-gradient(90deg,var(--amber-bright) 0 5px,transparent 5px 9px)"></span></span>
+          <span class="pct">±16</span></div>
+      </div>
+      <p><strong>催化剂不进加权平均。</strong>绝大多数盘都没上 Binance Alpha，
+      算成「中性 50 分」参与加权只会稀释真正有区分度的技能。
+      它产出一个封顶 −30 ~ +16 的调整值，在加权之后叠加 —— 详见下一节。</p>
+
+      <h3>① CA 安全审计<span class="tag">从 100 分开始扣</span></h3>
+      <div class="block">
+        <div class="scroll">
+          <table>
+            <thead><tr><th>检查项</th><th>判定</th><th class="nowrap">扣分</th></tr></thead>
+            <tbody>
+              <tr><td>蜜罐</td><td class="mono">is_honeypot</td>
+                  <td><span class="pill fail">归零</span> 并把综合分压到 8 以下</td></tr>
+              <tr><td>交易税</td><td>&gt;10% ／ &gt;5%</td><td class="mono">−25 / −10</td></tr>
+              <tr><td>合约未开源</td><td>—</td><td class="mono">−15</td></tr>
+              <tr><td>前十持仓</td><td>&gt;50% ／ &gt;30%</td><td class="mono">−25 / −14</td></tr>
+              <tr><td>Dev 持仓</td><td>&gt;5% ／ &gt;2%</td><td class="mono">−20 / −10</td></tr>
+              <tr><td>Dev 历史 rug 率</td><td>&gt;30% ／ &gt;0</td><td class="mono">−25 / −10</td></tr>
+              <tr><td>推特账号改过名</td><td>老号改名蹭叙事</td><td class="mono">−15</td></tr>
+              <tr><td>捆绑开盘</td><td>&gt;30% ／ &gt;10%</td><td class="mono">−20 / −9</td></tr>
+              <tr><td>狙击手仍持有</td><td>&gt;20% ／ &gt;5%</td><td class="mono">−18 / −7</td></tr>
+              <tr><td>老鼠仓占比</td><td>&gt;10% ／ &gt;3%</td><td class="mono">−15 / −6</td></tr>
+              <tr><td>池子较开盘缩水</td><td>&lt;50%</td><td class="mono">−10</td></tr>
+              <tr><td>流动性</td><td>&lt;$10K ／ &lt;$50K</td><td class="mono">−15 / −6</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p>数据缺失的项（比如 GoPlus 没返回）<strong>不计入评分</strong>，
+      而是在信号里明写「该项数据缺失，请自行核查」——不把未知当安全。</p>
+
+      <h3>② 聪明钱 &amp; 持有人结构</h3>
+      <p>正面按 聪明钱×3、我的关注×2、知名钱包×1.5、蓝筹×1 加权；
+      负面按 内部地址×2、狙击×0.8、捆绑×0.6、机器人×0.5、新钱包×0.15。
+      重点在<strong>盈亏结构</strong>：大户浮盈比例 &gt;85% 扣 12 分（获利盘密集，随时兑现）；
+      浮亏比例高不扣分，标注「套牢盘构成阻力，但砸盘意愿低」。
+      Top100 净流入为正 +8，为负 −8。</p>
+
+      <h3>③ 前排地址<span class="tag">Top 70 买入者</span></h3>
+      <p>基准 50 分，看的是<strong>抛压释放程度</strong>：前排现持仓 &gt;15% 流通盘扣 30 分（悬顶）；
+      &lt;5% 加 15 分（抛压已释放）；离场率 &gt;85% 再加 10 分；有人回补加仓每个 +3；
+      转出超过 15% 扣 8 分（转账出货规避链上监控）。
+      UI 是 70 格热力图：颜色 = 状态，绿框 = 聪明钱/KOL，右上红点 = 狙击/机器人。</p>
+
+      <h3>④ K 线形态</h3>
+      <p>粒度按盘子年龄自动选：&lt;3h 用 1m，&lt;24h 用 5m，&lt;7d 用 15m，否则 1h。
+      判定包括 EMA9/21 交叉、近 20 根回归斜率、ATR 波动率、量比、区间回撤、量价背离
+      （价格新高但均量萎缩 &gt;30% 扣 10 分）。
+      形态归类为：单边拉升 / 上升通道 / 破位下跌 / 高位派发 / 阴跌趋势 / 底部横盘 /
+      宽幅震荡 / 多空整理。</p>
+
+      <h3>⑤ X 叙事热度</h3>
+      <p>见 §07——这一项的机制最复杂，也最容易被误读。</p>
+
+      <h3>⑥ 催化剂 · Binance Alpha<span class="tag">加减分</span></h3>
+      <p>见 §06+。上所是 BSC meme 最大的单一价格驱动，而且是可以精确知道的硬事实。</p>
+
+      <h3>综合合成</h3>
+      <div class="block">
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="nowrap">综合分</th><th>结论</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">≥ 75</td><td><span class="pill pass">值得重点关注</span></td></tr>
+              <tr><td class="mono">60 – 74</td><td><span class="pill pass">可小仓位试单</span></td></tr>
+              <tr><td class="mono">45 – 59</td><td><span class="pill warn">观察为主，等待更明确信号</span></td></tr>
+              <tr><td class="mono">30 – 44</td><td><span class="pill warn">风险偏高，非博弈型选手勿碰</span></td></tr>
+              <tr><td class="mono">&lt; 30</td><td><span class="pill fail">建议规避</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 06+ ══════════ -->
+    <section id="s6b">
+      <div class="sec-head"><span class="sec-num">06+</span><h2>催化剂 · Binance Alpha</h2></div>
+      <p class="sec-sub">上没上、什么时候上的，不用猜——币安有公开的全量名单。</p>
+
+      <p>上币安 Alpha 是 BSC meme 最大的单一催化剂。原来只能靠推文里有人提
+      「上alpha了」去猜，既滞后又不可靠。实际上有个免鉴权的公开端点：</p>
+
+      <pre>GET binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/cex/alpha/all/token/list
+
+<i>实测：连打 10 次全 200，<b>不限流</b>。一次返回 663 个代币，BSC 占 488 个。</i>
+<i>每行带 contractAddress + listingTime（毫秒），按 CA 建索引后查询是 O(1)。</i></pre>
+
+      <div class="note">
+        <span class="lead">这个端点还给了什么</span>
+        <p><code>hotTag</code> 官方热门标记 · <code>score</code> 官方评分 ·
+        <code>mulPoint</code> 积分倍数 · <code>listingCex</code> 是否已上主站现货 ·
+        <code>onlineTge</code> / <code>onlineAirdrop</code> ·
+        以及下架三连 <code>offline</code> / <code>offsell</code> /
+        <code>fullyDelisted</code>——那是硬风险信号。</p>
+      </div>
+
+      <h3>新鲜度决定催化剂还有没有效</h3>
+      <div class="block">
+        <div class="block-head"><span>上线距今 → 分数</span>
+          <em>综合分调整封顶 −30 ~ +16</em></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>上线距今</th><th class="nowrap">技能分</th>
+              <th class="nowrap">综合分调整</th><th>判定</th></tr></thead>
+            <tbody>
+              <tr><td>&lt; 2 小时</td><td class="mono">+25</td>
+                  <td class="mono"><strong>+14</strong></td>
+                  <td><span class="pill pass">最强催化剂窗口</span></td></tr>
+              <tr><td>&lt; 24 小时</td><td class="mono">+18</td><td class="mono">+11</td>
+                  <td>仍在有效期内</td></tr>
+              <tr><td>&lt; 72 小时</td><td class="mono">+10</td><td class="mono">+7</td>
+                  <td>—</td></tr>
+              <tr><td>&lt; 7 天</td><td class="mono">+4</td><td class="mono">+3</td>
+                  <td>上所行情大概率已消化</td></tr>
+              <tr><td>更早</td><td class="mono">—</td><td class="mono">+1</td>
+                  <td>老 Alpha 标的，不再构成催化</td></tr>
+              <tr><td><strong>已下架 / 停售</strong></td><td class="mono">5</td>
+                  <td class="mono"><strong>−30</strong></td>
+                  <td><span class="pill fail">催化剂反转成利空</span>，综合分压到 20 以下</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>币安侧加成</h3>
+      <ul>
+        <li><code>hotTag</code> → +8，会出现在 Alpha 热门位，自带流量</li>
+        <li><code>listingCex</code> 已上主站现货 → +12，综合分额外 +3。
+        从 Alpha 毕业到主站是更高一级的背书</li>
+        <li><code>mulPoint &gt; 1</code> 积分倍数 → +6，但标 <span class="pill warn">warn</span>：
+        刷积分动机强，成交量里含大量非自然交易</li>
+        <li><code>onlineTge</code> / <code>onlineAirdrop</code> → 各 +4。
+        空投领取方通常是即时抛压</li>
+        <li><code>canTransfer = false</code> → 信息项：只能在币安体系内交易，
+        <strong>链上盘口与币安盘口是割裂的</strong></li>
+      </ul>
+
+      <h3>实测：牛来</h3>
+      <p>上 Alpha 后 <strong>13 分钟</strong>就被抓到，带官方 HOT 标记。
+      综合分从 55 提到 <strong>75</strong>（催化剂 +14），
+      结论首行直接写「⚡ 催化剂：13 分钟前上了 Binance Alpha，带官方 HOT 标记」。
+      这个信号比任何推文都快——推文那条 4,082 互动的叙事高峰是 52 小时前的事。</p>
+
+      <p>连带的三处改动：热门榜多一列 Alpha 标记；上了 Alpha 的盘做全网搜索时额外问一句
+      <code>site:x.com "币名" (Alpha OR 币安 OR Binance)</code>；
+      新增「Alpha 新上」扫盘入口，默认近 72 小时、可指定窗口。</p>
+    </section>
+
+    <!-- ══════════ 07 ══════════ -->
+    <section id="s7">
+      <div class="sec-head"><span class="sec-num">07</span><h2>叙事三路合流</h2></div>
+      <p class="sec-sub">这一节值得单独展开，因为它的规则全部来自真实误判。</p>
+
+      <div class="note">
+        <span class="lead">三条硬规则</span>
+        <p><strong>一、只有 24 小时窗口内的提及计分。</strong>超窗的归档展示、标灰、不进分数。
+        曾经有个盘因为一条 312 天前的推被算成「有热度」。</p>
+        <p><strong>二、只有硬凭据计分。</strong>正文贴了完整 CA，或带 <code>$符号</code>。
+        裸名称匹配只进「疑似」区。<code>utility</code>、<code>人生</code>、<code>老子</code>
+        这种代币名，撞词太容易把分数灌虚。</p>
+        <p><strong>三、不采信 上游自己的喊单与广场提及计数。</strong>
+        <code>square_mentions</code>、<code>degen_call_count</code>、<code>signal_count</code>
+        一律不读——那是二手结论，每条提及都回 X 原文验证。</p>
+      </div>
+
+      <figure>
+        <div class="figwrap">
+          <svg viewBox="0 0 900 372" role="img"
+               aria-label="X 叙事三路信息合流：全网搜索为主路，KOL 名单与项目方账号为补充，三路都经过强框定校验，再按 24 小时窗口分流为计分的热点提及与只归档的历史讨论，其中历史讨论里的最高互动会被单独标为叙事高峰">
+            <defs>
+              <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5"
+                      markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+              </marker>
+              <marker id="ar2A" viewBox="0 0 10 10" refX="9" refY="5"
+                      markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="var(--amber-bright)"/>
+              </marker>
+            </defs>
+
+            <!-- three sources -->
+            <rect x="0" y="24" width="196" height="52" rx="3" fill="var(--amber-wash)"
+                  stroke="var(--amber-edge)" stroke-width="1.4"/>
+            <text x="98" y="45" text-anchor="middle" font-size="12.5" font-weight="600"
+                  fill="currentColor">全网搜索（主路）</text>
+            <text x="98" y="62" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".72">CA ／ 币名 ／ $符号</text>
+
+            <rect x="0" y="96" width="196" height="52" rx="3" class="svg-fill-surface"
+                  stroke="currentColor" stroke-opacity=".3"/>
+            <text x="98" y="117" text-anchor="middle" font-size="12.5" fill="currentColor">
+              KOL 名单补扫</text>
+            <text x="98" y="134" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".65">140 个缓存时间线</text>
+
+            <rect x="0" y="168" width="196" height="52" rx="3" class="svg-fill-surface"
+                  stroke="currentColor" stroke-opacity=".3"/>
+            <text x="98" y="189" text-anchor="middle" font-size="12.5" fill="currentColor">
+              项目方 + 源推</text>
+            <text x="98" y="206" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".65">行情源 twitter 字段</text>
+
+            <!-- arrows into verify -->
+            <line x1="196" y1="50" x2="256" y2="112" stroke="var(--amber-bright)"
+                  stroke-width="1.5" marker-end="url(#ar2A)"/>
+            <line x1="196" y1="122" x2="256" y2="122" stroke="currentColor"
+                  stroke-opacity=".45" marker-end="url(#ar2)"/>
+            <line x1="196" y1="194" x2="256" y2="132" stroke="currentColor"
+                  stroke-opacity=".45" marker-end="url(#ar2)"/>
+
+            <!-- verify -->
+            <rect x="258" y="88" width="168" height="68" rx="3" class="svg-fill-surface"
+                  stroke="currentColor" stroke-opacity=".38" stroke-width="1.3"/>
+            <text x="342" y="110" text-anchor="middle" font-size="12.5" font-weight="600"
+                  fill="currentColor">强框定校验</text>
+            <text x="342" y="127" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".72">提了别的 CA → 整条丢弃</text>
+            <text x="342" y="143" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".72">裸名称 → 需语境词</text>
+
+            <!-- window split -->
+            <line x1="426" y1="122" x2="486" y2="122" stroke="currentColor"
+                  stroke-opacity=".5" marker-end="url(#ar2)"/>
+            <rect x="488" y="98" width="132" height="48" rx="3" class="svg-fill-surface"
+                  stroke="currentColor" stroke-opacity=".38" stroke-width="1.3"/>
+            <text x="554" y="118" text-anchor="middle" font-size="12.5" font-weight="600"
+                  fill="currentColor">24h 窗口</text>
+            <text x="554" y="134" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".72">按推文时间戳分流</text>
+
+            <!-- scored -->
+            <path d="M620 112 L 690 66" fill="none" stroke="var(--amber-bright)"
+                  stroke-width="1.6" marker-end="url(#ar2A)"/>
+            <rect x="692" y="42" width="208" height="52" rx="3" fill="var(--amber-wash)"
+                  stroke="var(--amber-edge)" stroke-width="1.4"/>
+            <text x="796" y="63" text-anchor="middle" font-size="12.5" font-weight="600"
+                  fill="currentColor">热点提及 · 计分</text>
+            <text x="796" y="80" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".72">按讨论度排序取 Top 8</text>
+            <text x="666" y="78" font-size="10.5" font-family="ui-monospace,Menlo,monospace"
+                  fill="var(--amber-bright)">窗口内</text>
+
+            <!-- archived -->
+            <path d="M620 134 L 690 182" fill="none" stroke="currentColor"
+                  stroke-opacity=".45" marker-end="url(#ar2)"/>
+            <rect x="692" y="158" width="208" height="52" rx="3" class="svg-fill-surface"
+                  stroke="currentColor" stroke-opacity=".28" stroke-dasharray="4 3"/>
+            <text x="796" y="179" text-anchor="middle" font-size="12.5" fill="currentColor">
+              历史讨论 · 只归档</text>
+            <text x="796" y="196" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".65">折叠展示，不进分数</text>
+            <text x="662" y="172" font-size="10.5" font-family="ui-monospace,Menlo,monospace"
+                  fill="currentColor" opacity=".6">超窗</text>
+
+            <!-- peak -->
+            <line x1="796" y1="210" x2="796" y2="252" stroke="currentColor"
+                  stroke-opacity=".45" marker-end="url(#ar2)"/>
+            <rect x="692" y="252" width="208" height="56" rx="3" class="svg-fill-surface"
+                  stroke="currentColor" stroke-opacity=".3"/>
+            <text x="796" y="273" text-anchor="middle" font-size="12" fill="currentColor">
+              取最高互动 → <tspan font-weight="600">叙事高峰</tspan></text>
+            <text x="796" y="291" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".72">「48 小时前，互动 4,082」</text>
+
+            <!-- suspect -->
+            <path d="M342 156 L 342 250 L 470 250" fill="none" stroke="currentColor"
+                  stroke-opacity=".35" stroke-dasharray="4 3" marker-end="url(#ar2)"/>
+            <rect x="472" y="228" width="176" height="44" rx="3" class="svg-fill-surface"
+                  stroke="currentColor" stroke-opacity=".24" stroke-dasharray="4 3"/>
+            <text x="560" y="246" text-anchor="middle" font-size="11.5" fill="currentColor">
+              疑似相关</text>
+            <text x="560" y="262" text-anchor="middle" font-size="10"
+                  fill="currentColor" opacity=".6">只撞到名称，不计分</text>
+
+            <text x="0" y="344" font-size="11" fill="currentColor" opacity=".6"
+                  font-family="ui-monospace,Menlo,monospace">实线 = 计分路径</text>
+            <text x="150" y="344" font-size="11" fill="currentColor" opacity=".6"
+                  font-family="ui-monospace,Menlo,monospace">虚线 = 只展示不计分</text>
+            <text x="330" y="344" font-size="11" fill="var(--amber-bright)"
+                  font-family="ui-monospace,Menlo,monospace">琥珀 = 主路</text>
+          </svg>
+        </div>
+        <figcaption>
+          「叙事高峰」这一支是关键：24 小时窗口只管计分、不管展示。
+          某个盘的高峰可能落在 48 小时前，按规矩不计分，但必须单独点出来——
+          否则「热度已过」会被读成「从没热过」，这是两回事。
+        </figcaption>
+      </figure>
+
+      <h3>关键词框定：为什么必须搜币名</h3>
+      <p>拿「牛来」举例。它的叙事是<strong>同名国产动画电影</strong>：上映 9 天票房 15 万、
+      全国观众 236 人，被日媒和知乎搬到 X 上发酵，单条互动
+      <span class="num">4,082</span> / <span class="num">3,114</span> /
+      <span class="num">439</span>。<strong>这些推文一条合约都没贴。</strong>
+      只搜 CA 只能捞到两条几十互动的水贴，整条叙事完全漏掉。</p>
+
+      <pre>site:x.com "0xbeea1d61…"                <i>合约地址</i>
+"0xbeea1d61…"                           <i>合约地址（不限站）</i>
+site:x.com "$牛来"                       <i>cashtag</i>
+site:x.com "牛来"                        <b>币名 ← 关键的一条</b>
+site:x.com "牛来" (BNB OR BSC OR CA)      <i>币名 + 链上语境</i></pre>
+
+      <p>另外 行情源的 <code>twitter_username</code> 有时直接给的是一个 X 搜索链接
+      （<code>x.com/search?q=%24%E7%89%9B%E6%9D%A5</code>），
+      那等于官方告诉你该搜什么，直接拿来当问法。</p>
+
+      <h3>证据分档</h3>
+      <div class="block">
+        <div class="scroll">
+          <table>
+            <thead><tr><th>档位</th><th>条件</th><th class="nowrap">时间线扫描</th>
+              <th class="nowrap">搜索结果</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">ca</td><td>正文出现完整合约地址</td>
+                  <td><span class="pill pass">计分</span></td>
+                  <td><span class="pill pass">计分</span></td></tr>
+              <tr><td class="mono">cashtag</td><td>出现 <code>$SYMBOL</code></td>
+                  <td><span class="pill pass">计分</span></td>
+                  <td><span class="pill pass">计分</span></td></tr>
+              <tr><td class="mono">name</td><td>命中币名 + 语境词／互动≥20／作者在名单</td>
+                  <td><span class="pill neutral">疑似</span></td>
+                  <td><span class="pill pass">计分</span></td></tr>
+              <tr><td class="mono">—</td><td>只提了别的 CA</td>
+                  <td colspan="2"><span class="pill fail">整条丢弃</span>（砍掉的误报最多）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p>为什么同样是「名称命中」，两边待遇不同：时间线里的名称命中是<strong>撞上的</strong>
+      （噪声大）；搜索结果里的名称命中是<strong>我们主动拿这个词去搜的</strong>，
+      查询语句本身已经把关键词框死了。这个区分同时保住了准确性和召回。</p>
+
+      <h3>三个搜索引擎的分工<span class="tag">探了 9 个才选出来</span></h3>
+      <div class="block">
+        <div class="scroll">
+          <table>
+            <thead><tr><th>引擎</th><th>角色</th><th>为什么</th><th class="nowrap">闸门</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Brave</strong></td><td><span class="pill pass">主力</span></td>
+                  <td>中文 X 内容索引最好，搜「牛来」一次回 13 条。连发 2~3 条就 429</td>
+                  <td class="mono nowrap">6s / 冷却 300s<br>内联只给 1 个问法</td></tr>
+              <tr><td><strong>Bing RSS</strong></td><td><span class="pill neutral">兜底</span></td>
+                  <td><code>format=rss</code> URL 不加壳、无挑战页、几乎不限流；
+                      但中文 X 基本没索引</td>
+                  <td class="mono nowrap">0.6s / 跑全部问法</td></tr>
+              <tr><td><strong>DuckDuckGo</strong></td><td><span class="pill neutral">后台</span></td>
+                  <td>覆盖不错但对脚本极敏感，一密集就返 202 挑战页</td>
+                  <td class="mono nowrap">90s / 只在慢队列</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p>探过但不可用：Google（基础 HTML 无结果）、Yahoo、Ecosia（403）、
+      Startpage、Yandex、8 个 SearXNG 实例、Mojeek（403）。</p>
+
+      <h3>Web2 叙事源</h3>
+      <p>BSC 上的中文 meme 很多是<strong>先在 Web2 火起来</strong>再被搬到链上的。
+      痕迹藏在推文外链里（<code>entities.urls[].expanded_url</code>）：
+      抽非 X 外链 → 按域名归类（小红书 / 微博 / 抖音 / B站 / 知乎 / 公众号 / 新闻…）→
+      剔除行情工具类链接（dexscreener、gmgn、four.meme、bscscan 那不是叙事）→
+      跟随短链拿最终 URL 和标题。实测某个盘的源推带一条 <code>xhslink.cn</code> 短链，
+      展开就是那条爆款小红书笔记。</p>
+    </section>
+
+    <!-- ══════════ 08 ══════════ -->
+    <section id="s8">
+      <div class="sec-head"><span class="sec-num">08</span><h2>限流治理</h2></div>
+      <p class="sec-sub">「多分析几个币就卡住」的根因不在上游，在闸门没有优先级。</p>
+
+      <figure>
+        <div class="figwrap">
+          <svg viewBox="0 0 900 262" role="img"
+               aria-label="限流闸门的状态与优先级：前台请求以高优先级取令牌，后台预热与慢队列以低优先级取令牌并在有前台等待时主动让路；撞到 429 后进入冷却并把最小间隔乘以一点六，连续成功五次后再逐步收回">
+            <defs>
+              <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5"
+                      markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+              </marker>
+              <marker id="ar3A" viewBox="0 0 10 10" refX="9" refY="5"
+                      markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="var(--amber-bright)"/>
+              </marker>
+              <marker id="ar3F" viewBox="0 0 10 10" refX="9" refY="5"
+                      markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="var(--fail)"/>
+              </marker>
+            </defs>
+
+            <!-- foreground -->
+            <rect x="0" y="30" width="176" height="46" rx="3" fill="var(--amber-wash)"
+                  stroke="var(--amber-edge)" stroke-width="1.4"/>
+            <text x="88" y="50" text-anchor="middle" font-size="12" font-weight="600"
+                  fill="currentColor">前台请求</text>
+            <text x="88" y="66" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".72">priority = 1</text>
+
+            <!-- background -->
+            <rect x="0" y="140" width="176" height="46" rx="3" class="svg-fill-surface"
+                  stroke="currentColor" stroke-opacity=".3"/>
+            <text x="88" y="160" text-anchor="middle" font-size="12" fill="currentColor">
+              后台预热 / 慢队列</text>
+            <text x="88" y="176" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".65">priority = −1</text>
+
+            <line x1="176" y1="53" x2="264" y2="80" stroke="var(--amber-bright)"
+                  stroke-width="1.6" marker-end="url(#ar3A)"/>
+            <text x="196" y="52" font-size="10.5" fill="var(--amber-bright)"
+                  font-family="ui-monospace,Menlo,monospace">插队</text>
+
+            <line x1="176" y1="163" x2="264" y2="126" stroke="currentColor"
+                  stroke-opacity=".4" stroke-dasharray="4 3" marker-end="url(#ar3)"/>
+            <text x="188" y="180" font-size="10.5" fill="currentColor" opacity=".6"
+                  font-family="ui-monospace,Menlo,monospace">有前台在等就让路</text>
+
+            <!-- gate -->
+            <rect x="266" y="66" width="196" height="74" rx="3" class="svg-fill-surface"
+                  stroke="currentColor" stroke-opacity=".4" stroke-width="1.4"/>
+            <text x="364" y="90" text-anchor="middle" font-size="13" font-weight="600"
+                  fill="currentColor">令牌桶闸门</text>
+            <text x="364" y="108" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".72">min_interval 自适应</text>
+            <text x="364" y="124" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".72">hp_waiting 计数</text>
+
+            <!-- upstream -->
+            <line x1="462" y1="103" x2="536" y2="103" stroke="currentColor"
+                  stroke-opacity=".5" marker-end="url(#ar3)"/>
+            <rect x="538" y="80" width="150" height="46" rx="3" class="svg-fill-surface"
+                  stroke="currentColor" stroke-opacity=".3"/>
+            <text x="613" y="100" text-anchor="middle" font-size="12" fill="currentColor">
+              上游端点</text>
+            <text x="613" y="116" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".65">X ／ Brave ／ Bing</text>
+
+            <!-- 200 path -->
+            <path d="M688 92 L 760 60" fill="none" stroke="currentColor" stroke-opacity=".45"
+                  marker-end="url(#ar3)"/>
+            <rect x="762" y="34" width="138" height="46" rx="3" class="svg-fill-surface"
+                  stroke="currentColor" stroke-opacity=".3"/>
+            <text x="831" y="54" text-anchor="middle" font-size="11.5" fill="currentColor">
+              succeed()</text>
+            <text x="831" y="70" text-anchor="middle" font-size="10"
+                  fill="currentColor" opacity=".65">连 5 次 → 间隔 ÷1.3</text>
+
+            <!-- 429 path -->
+            <path d="M688 116 L 760 168" fill="none" stroke="var(--fail)" stroke-width="1.5"
+                  marker-end="url(#ar3F)"/>
+            <text x="700" y="152" font-size="10.5" fill="var(--fail)"
+                  font-family="ui-monospace,Menlo,monospace">429</text>
+            <rect x="762" y="146" width="138" height="52" rx="3" fill="var(--fail-wash)"
+                  stroke="var(--fail)" stroke-opacity=".45"/>
+            <text x="831" y="166" text-anchor="middle" font-size="11.5" fill="currentColor">
+              penalise()</text>
+            <text x="831" y="182" text-anchor="middle" font-size="10"
+                  fill="currentColor" opacity=".72">冷却 + 间隔 ×1.6</text>
+
+            <!-- feedback -->
+            <path d="M762 172 C 620 232, 460 214, 364 146" fill="none" stroke="currentColor"
+                  stroke-opacity=".3" stroke-dasharray="3 3" marker-end="url(#ar3)"/>
+            <text x="540" y="230" text-anchor="middle" font-size="10.5"
+                  fill="currentColor" opacity=".55"
+                  font-family="ui-monospace,Menlo,monospace">回写闸门参数，封顶 8 倍基准</text>
+          </svg>
+        </div>
+        <figcaption>
+          三处修复共同消除了卡顿：闸门加优先级（后台让路）、前台对 Brave 改成非阻塞取令牌
+          （抢不到就跳过，交给后台补）、撞 429 自适应拉长间隔。
+          修复后串行 8 个分析最慢 4.8s、并发 4 个墙钟 1.9s，线程数稳定在 4。
+        </figcaption>
+      </figure>
+
+      <div class="block">
+        <div class="block-head"><span>闸门参数</span><em>基准值，运行时会自适应</em></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>闸门</th><th class="nowrap">最小间隔</th><th class="nowrap">429 冷却</th>
+              <th>说明</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">timeline</td><td class="mono">4.0s</td><td class="mono">180s</td>
+                  <td>X 账号时间线，最容易撞限流</td></tr>
+              <tr><td class="mono">tweet</td><td class="mono">0.12s</td><td class="mono">60s</td>
+                  <td>单条推文水化，实测宽松，可并发</td></tr>
+              <tr><td class="mono">brave</td><td class="mono">6.0s</td><td class="mono">300s</td>
+                  <td>前台非阻塞取令牌，抢不到就跳过</td></tr>
+              <tr><td class="mono">bing</td><td class="mono">0.6s</td><td class="mono">120s</td>
+                  <td>多问法并行，闸门只做轻微错峰</td></tr>
+              <tr><td class="mono">ddg</td><td class="mono">90s</td><td class="mono">900s</td>
+                  <td>只在后台慢队列，每个币最多 3 个问法</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>缓存分层</h3>
+      <pre>时间线      30min  <i>KOL 账号推文快照，后台预热维持新鲜</i>
+KOL 池       6h    <i>链上盈利钱包榜反推，变化慢</i>
+搜索聚合    20min  <i>某个 CA 的最终结果</i>
+单条查询     6h    <i>有结果时</i>
+单条查询    20min  <b>零结果时 —— 否则一次落空锁死半天</b>
+行情源      8-120s <i>按端点变化速度分级</i></pre>
+    </section>
+
+    <!-- ══════════ 09 ══════════ -->
+    <section id="s9">
+      <div class="sec-head"><span class="sec-num">09</span><h2>数据契约</h2></div>
+      <p class="sec-sub">服务端与前端之间只有两个约定：SSE 事件类型，和卡片类型。</p>
+
+      <div class="block">
+        <div class="block-head"><span>SSE 事件</span>
+          <em>GET /api/agent?q=…</em></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="mono">event</th><th>载荷</th><th>前端行为</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">meta</td><td class="mono">{intent, plan}</td>
+                  <td>记录本次意图</td></tr>
+              <tr><td class="mono">step</td>
+                  <td class="mono">{id, text, state: run|ok|fail}</td>
+                  <td>思考链逐条落地，同 id 覆盖更新</td></tr>
+              <tr><td class="mono">card</td><td class="mono">{type, data}</td>
+                  <td>按 type 找渲染器，错峰入场</td></tr>
+              <tr><td class="mono">text</td><td class="mono">{chunk}</td>
+                  <td>累积到缓冲，最后打字机输出</td></tr>
+              <tr><td class="mono">debug</td><td class="mono">{trace}</td>
+                  <td>出错时的堆栈尾部</td></tr>
+              <tr><td class="mono">done</td><td class="mono">{}</td>
+                  <td>收起思考链，开始渲染结论</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><span>卡片类型</span><em>16 个，前端一一对应渲染器</em></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="mono">type</th><th>渲染成什么</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">token_header</td><td>代币头卡：logo、价格、市值、多周期涨跌、外链</td></tr>
+              <tr><td class="mono">catalyst</td>
+                  <td>Alpha 催化剂卡：上线时间、官方标记、币安侧口径、综合分调整</td></tr>
+              <tr><td class="mono">alpha_list</td>
+                  <td>Alpha 新上榜，带链上前十占比补充</td></tr>
+              <tr><td class="mono">skill</td><td>通用技能卡：环形分数 + 指标 + 信号列表</td></tr>
+              <tr><td class="mono">early_buyers</td><td>70 格前排热力图 + 标签统计</td></tr>
+              <tr><td class="mono">smart_money</td><td>持有人构成条形图 + Top10 大户表</td></tr>
+              <tr><td class="mono">kline</td><td>canvas 蜡烛图 + EMA + 成交量 + 十字光标</td></tr>
+              <tr><td class="mono">x_narrative</td><td>七段式：全网讨论 / 历史讨论 / 源推 / 项目方 / KOL / Web2 / 疑似</td></tr>
+              <tr><td class="mono">trades</td><td>实时成交流水表</td></tr>
+              <tr><td class="mono">verdict</td><td>综合分 + 各技能分数条 + 操作建议</td></tr>
+              <tr><td class="mono">trending</td><td>热门榜表格，行可点击展开分析</td></tr>
+              <tr><td class="mono">smart_rank</td><td>盈利钱包排行</td></tr>
+              <tr><td class="mono">wallet</td><td>钱包画像：PnL、标签、绑定 X、资金来源</td></tr>
+              <tr><td class="mono">x_profile</td><td>账号画像 + 时间线提到的标的</td></tr>
+              <tr><td class="mono">token_picker</td><td>同名代币多选</td></tr>
+              <tr><td class="mono">help</td><td>技能说明</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>其他 API</h3>
+      <pre>GET  /api/trending?tf=1h&amp;limit=40     <i>热门榜原始数据</i>
+GET  /api/kline?ca=…&amp;res=5m          <i>K 线，右侧面板用</i>
+GET  /api/trades?ca=…                <i>成交流水</i>
+GET  /api/alpha?hours=72             <b>Alpha 新上名单</b>
+GET  /api/settings                   <i>当前配置（key 打码）</i>
+POST /api/settings                   <i>保存配置</i>
+POST /api/llm-test                   <b>测试 AI 连接</b>
+GET  /api/kols                       <i>手工名单</i>
+POST /api/kols                       <i>保存手工名单</i>
+GET  /api/kol-pool?limit=60          <i>自动池</i>
+GET  /api/kol-status                 <i>每个账号的缓存新鲜度</i>
+GET  /api/kol-feed?limit=30          <i>KOL 动态合流，社媒监控面板用</i>
+GET  /api/health                     <i>闸门与预热概况</i>
+GET  /api/diag                       <b>线程数、闸门明细、队列长度</b></pre>
+    </section>
+
+    <!-- ══════════ 09+ ══════════ -->
+    <section id="s9b">
+      <div class="sec-head"><span class="sec-num">09+</span><h2>AI 接口预留</h2></div>
+      <p class="sec-sub">默认全关。接上之后 AI 也只做解读，不碰分数。</p>
+
+      <div class="note">
+        <span class="lead">先说清楚</span>
+        <p>这个 demo <strong>默认不调用任何 AI</strong>。六项技能全是确定性规则，
+        零 API 成本、离线可跑、结论可复现。下面这层是预留出来的可选能力，
+        在设置面板里填 Key 才会启用。</p>
+      </div>
+
+      <h3>两类后端</h3>
+      <p>都走标准库 <code>urllib</code> 直接拼 HTTP，<strong>不引入任何 SDK</strong>，
+      所以零依赖这条没有被破坏。</p>
+      <div class="block">
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="mono">provider</th><th>协议</th><th>覆盖</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">anthropic</td><td>Claude Messages API</td>
+                  <td>Claude 全系</td></tr>
+              <tr><td class="mono">openai</td>
+                  <td>OpenAI 兼容 <code>/chat/completions</code></td>
+                  <td>OpenAI · DeepSeek · Kimi · OpenRouter · vLLM · 本地 Ollama
+                      —— 改 <code>base_url</code> 即可</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>三个接入点，可单独开关</h3>
+      <div class="block">
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="mono">开关</th><th>作用</th><th>什么时候触发</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">use_for_intent</td>
+                  <td>意图理解：自然语言 → 该跑哪些技能、抽 CA</td>
+                  <td><strong>规则路由先跑</strong>，只有判不出（unknown）才问 AI
+                      —— 命中规则的情况不花 token</td></tr>
+              <tr><td class="mono">use_for_narrative</td>
+                  <td>结论撰写：把各技能结论串起来讲因果，流式输出</td>
+                  <td>技能全跑完、综合分算好之后</td></tr>
+              <tr><td class="mono">use_for_chat</td>
+                  <td>追问：基于上次分析的数据多轮问答</td>
+                  <td>意图被判为 chat 时</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>铁律：AI 不参与打分</h3>
+      <p>分数、信号、判定<strong>永远</strong>由 <code>skills.py</code> 产出，
+      AI 只能引用、不能修改或重算。所以开不开 AI，同一个 CA 的评分完全一致 ——
+      结论要可复现，否则没法用来做决策。这条约束同时写在架构里（AI 层拿到的是只读的
+      结构化结果）和 prompt 里（"分数已由规则引擎算好，你只能引用，绝对不能修改"，
+      外加"不许编造任何数字"）。</p>
+
+      <p>任何一个接入点失败——超时、报错、返回脏 JSON——都会<strong>静默回落到规则引擎</strong>，
+      不会让整条分析挂掉。<code>llm.ask_json()</code> 解析失败直接返回
+      <code>None</code>，脏输出污染不到下游。</p>
+
+      <h3>Key 怎么存</h3>
+      <pre>优先级：环境变量 &gt; config.json &gt; 默认值
+
+<b>ANTHROPIC_API_KEY</b> / <b>OPENAI_API_KEY</b> / MEMEX_AGENT_AI_KEY
+MEMEX_AGENT_AI_PROVIDER / _MODEL / _BASE_URL
+
+config.json 已在 .gitignore 里；前端拿到的 key 一律打码（sk-abc••••••••wxyz），
+留空表示「不改」，显式传 null 才会清空。</pre>
+
+      <h3>设置面板</h3>
+      <p>左侧栏齿轮 → 三个 Tab：<strong>AI 接口</strong>（provider / Key / base_url /
+      模型 / max_tokens / 温度 / 三个功能开关 / 测试连接）、
+      <strong>KOL 名单</strong>（自动池 + 手工名单）、<strong>关于</strong>（数据源与权重）。
+      「测试连接」会显示真实的 provider 报错，比如填错 Key 会直接把
+      <code>HTTP 401 Authentication Fails</code> 原样显示出来。</p>
+    </section>
+
+    <!-- ══════════ 09++ ══════════ -->
+    <section id="s9c">
+      <div class="sec-head"><span class="sec-num">09++</span><h2>Chrome 扩展</h2></div>
+      <p class="sec-sub">在 行情站页面上唤出悬浮窗，看哪个币就分析哪个币。</p>
+
+      <p>MV3 扩展有两条可走的路，工程量差一个量级：</p>
+      <div class="block">
+        <div class="scroll">
+          <table>
+            <thead><tr><th></th><th>薄客户端（已实现）</th><th>纯 JS 移植</th></tr></thead>
+            <tbody>
+              <tr><td>扩展的角色</td><td>只做 UI 外壳</td><td>自带全部逻辑</td></tr>
+              <tr><td>逻辑复用</td><td><span class="pill pass">100%，0 改动</span></td>
+                  <td>~130KB Python 重写成 JS</td></tr>
+              <tr><td>装完即用</td><td>需要开着本地服务</td>
+                  <td><span class="pill pass">是</span></td></tr>
+              <tr><td>MV3 坑</td><td>基本没有</td>
+                  <td>service worker 没 <code>DOMParser</code>、
+                      <code>chrome.alarms</code> 最小 1 分钟、SSE 要手写</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>为什么用 iframe</h3>
+      <pre>悬浮窗外壳（content.js + Shadow DOM）
+    └── &lt;iframe src="http://127.0.0.1:8899/?embed=1&amp;q=0x…"&gt;
+            └── 主程序完整界面 · 16 个卡片渲染器 · canvas 蜡烛图</pre>
+      <p>iframe 自己就在 <code>127.0.0.1</code> 源上，<code>EventSource</code> 同源直连。
+      换成内容脚本直接 fetch 会撞页面 CORS，还得在 service worker 里手写 SSE 解析
+      —— iframe 这条路把这两个问题一次绕开，且渲染层一行都不用改。</p>
+
+      <h3>三个踩过的坑</h3>
+      <ul>
+        <li><strong>Shadow DOM 隔离。</strong>行情站的全局样式相当激进，
+        不隔离面板会被冲掉。验证台里故意加了
+        <code>div{border:3px solid magenta!important}</code> 和
+        <code>iframe{filter:invert(1)!important}</code>，
+        实测面板计算样式仍是 <code>1px solid rgb(46,46,46)</code> / <code>filter:none</code>。</li>
+        <li><strong>拖动时给 iframe 加 <code>pointer-events:none</code>。</strong>
+        否则指针一进内容区就被 iframe 吃掉，鼠标会「脱手」。</li>
+        <li><strong>内容脚本可能还没注入</strong>（扩展刚装上、页面没刷新）——
+        <code>sendMessage</code> 失败时用 <code>chrome.scripting</code> 现场注入一次，
+        再不行落到 Side Panel。</li>
+      </ul>
+
+      <h3>交互</h3>
+      <div class="block">
+        <div class="scroll">
+          <table>
+            <thead><tr><th>操作</th><th>效果</th></tr></thead>
+            <tbody>
+              <tr><td>点图标 / <code>Alt+G</code></td><td>开合悬浮窗</td></tr>
+              <tr><td>在 行情站代币页打开</td>
+                  <td><strong>自动从 URL 抠出 CA 直接分析</strong></td></tr>
+              <tr><td>页面内切币</td><td>悬浮窗跟着切（0.9s 轮询路由变化）</td></tr>
+              <tr><td>选中文字右键</td><td>「用 MemeX Agent 分析」，自动抠 CA</td></tr>
+              <tr><td>拖标题栏 / 双击</td><td>移动 / 最大化</td></tr>
+              <tr><td>拖左边·下边·左下角</td><td>缩放，最小 380×320</td></tr>
+              <tr><td><code>─</code></td><td>收起成 46px 悬浮球</td></tr>
+              <tr><td>非 行情站页面</td><td>自动改用 Chrome Side Panel</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p>实测：最大化 <code>0,0 1280×900</code> → 还原回 <code>823,74 435×720</code>；
+      左下角拖 <code>−120,+80</code> → <code>703,74 555×800</code>；
+      标题栏拖 <code>−200,+40</code> → <code>503,114</code>。位置尺寸落 <code>chrome.storage</code>。</p>
+
+      <h3>独立运行：纯 JS 移植</h3>
+      <p>扩展早期版本是个指向 <code>127.0.0.1:8899</code> 的 iframe —— 界面在扩展里，
+      逻辑在本地 Python 服务里，用户得先装 Python 再起服务。现在整个后端
+      已经移植成零依赖 ES 模块放在 <code>extension/core/</code>：
+      <code>chain / alpha / skills / xsocial / xsearch / web2 / agent</code>，
+      约 3900 行，装上即用。</p>
+      <p>关键是<strong>渲染层一行没改</strong>。<code>app.js</code> 那 1365 行是对着
+      SSE 接口写的，与其改它，不如在它下面把 <code>EventSource</code> 和
+      <code>fetch</code> 两个浏览器 API 换成本地实现（<code>bridge.js</code>）——
+      事件名与 JSON 结构和 SSE 完全一致，16 个卡片渲染器、蜡烛图、双语层、
+      主题全部原样复用。</p>
+      <p>两套实现逐分对齐：同一个 CA 六项技能 <code>72/73/52/27/21/96</code>，
+      综合 <code>67</code>，信号条数 <code>9/4/9/3/4</code> 也完全一致。</p>
+
+      <h3>权限</h3>
+      <p>独立运行意味着请求要从扩展自己发出，所以 <code>host_permissions</code>
+      从「只有 <code>127.0.0.1</code>」扩到了七个外部域名：
+      <code>gmgn.ai</code>、<code>www.binance.com</code>、
+      <code>syndication.twitter.com</code>、<code>cdn.syndication.twimg.com</code>、
+      <code>search.brave.com</code>、<code>www.bing.com</code>、
+      <code>duckduckgo.com</code>。</p>
+      <p><strong>这是一个真实的取舍</strong>：换来了「不装 Python 就能用」，
+      代价是装机时会弹「读取你在这些网站上的数据」，Web Store 审核也需要
+      逐个说明用途。全部是只读的公开接口，没有一个需要登录态。
+      想要原来那种只跟本机说话的形态，在面板里填上本地服务地址即可切回去。</p>
+    </section>
+
+    <!-- ══════════ 09+++ ══════════ -->
+    <section id="s9d">
+      <div class="sec-head"><span class="sec-num">09+++</span><h2>界面与主题</h2></div>
+      <p class="sec-sub">深色是主场，但浅色是完整的一套，不是反相出来的。</p>
+
+      <p>设计取向参考 Mobbin 的工艺：发丝级描边、默认无阴影、悬停才微抬升、
+      药丸形分段控件、统一字距的小号标签，以及有纪律的间距节奏
+      （<code>--s1</code>~<code>--s7</code>，从 4px 到 48px）。
+      但没有照搬它的浅色画廊风 —— 这是交易工具，暗环境扫数字才是主场景。</p>
+
+      <div class="block">
+        <div class="block-head"><span>语义色分主题调校</span>
+          <em>不是把深色反相</em></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>用途</th><th class="mono">深色</th><th class="mono">浅色</th>
+              <th>为什么不同</th></tr></thead>
+            <tbody>
+              <tr><td>涨 / 通过</td><td class="mono">#4FBE87</td><td class="mono">#12855A</td>
+                  <td>浅色下压深，否则在白底上发飘</td></tr>
+              <tr><td>跌 / 风险</td><td class="mono">#E5605F</td><td class="mono">#C0392F</td>
+                  <td>同上，且要和正文黑拉开</td></tr>
+              <tr><td>警告</td><td class="mono">#E8B04B</td><td class="mono">#9A6B0F</td>
+                  <td>黄色在白底上最容易糊</td></tr>
+              <tr><td>BNB 琥珀</td><td class="mono">#F0B90E</td><td class="mono">#B07C06</td>
+                  <td>Alpha 徽章要在两种底上都读得出</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p><strong>蜡烛图跟着换。</strong><code>chart.js</code> 的网格、轴标、EMA、
+      十字光标、最新价标签全部从 CSS 变量读，切主题触发重绘 ——
+      否则浅色下一条深灰网格线在白底上非常脏。</p>
+
+      <p><strong>扩展悬浮窗的外壳也跟。</strong>外壳在 Shadow DOM 里、内容在 iframe 里，
+      两边是不同的样式作用域。主程序切主题时会 <code>postMessage</code> 通知外壳，
+      外壳换 <code>.light</code> / <code>.dark</code> 类；没收到消息时退回
+      <code>prefers-color-scheme</code>。不做这一步就会出现标题栏深、内容浅的割裂感。</p>
+
+      <p>迁移时把 40 处硬编码的深色 hex 收敛成了 token —— 
+      原来 <code>.dock{background:#0f0f0f}</code> 这类写法在浅色下会留下一块黑板。</p>
+    </section>
+
+    <!-- ══════════ 10 ══════════ -->
+    <section id="s10">
+      <div class="sec-head"><span class="sec-num">10</span><h2>配置与运维</h2></div>
+      <p class="sec-sub">全部通过环境变量，不用改代码。</p>
+
+      <div class="block">
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="mono">环境变量</th><th class="nowrap">默认</th><th>作用</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">MEMEX_AGENT_KOL_WARM</td><td class="mono">140</td>
+                  <td>后台预热的账号数上限。调大提升覆盖，但一轮时间线性增长</td></tr>
+              <tr><td class="mono">MEMEX_AGENT_MENTION_WINDOW</td><td class="mono">86400</td>
+                  <td>热点提及有效期（秒）。超窗只归档不计分</td></tr>
+              <tr><td class="mono">MEMEX_AGENT_DISCOVERED_SLOTS</td><td class="mono">20</td>
+                  <td>自动发现账号在监控名单里占的名额</td></tr>
+              <tr><td class="mono">MEMEX_AGENT_TOP_DISCUSSION</td><td class="mono">8</td>
+                  <td>按讨论度展示前几条</td></tr>
+              <tr><td class="mono">MEMEX_AGENT_BRAVE_INTERVAL</td><td class="mono">6</td>
+                  <td>Brave 闸门间隔（秒）。调小会更快撞 429</td></tr>
+              <tr><td class="mono">MEMEX_AGENT_BING_INTERVAL</td><td class="mono">0.6</td>
+                  <td>Bing 闸门间隔</td></tr>
+              <tr><td class="mono">MEMEX_AGENT_DDG_INTERVAL</td><td class="mono">90</td>
+                  <td>DDG 慢队列间隔</td></tr>
+              <tr><td class="mono">MEMEX_AGENT_SEARCH_QUEUE</td><td class="mono">8</td>
+                  <td>后台搜索队列封顶</td></tr>
+              <tr><td class="mono">ANTHROPIC_API_KEY</td><td class="mono">—</td>
+                  <td>填了就启用 AI（provider 自动选 anthropic）</td></tr>
+              <tr><td class="mono">OPENAI_API_KEY</td><td class="mono">—</td>
+                  <td>填了就启用 AI（provider 自动选 openai）</td></tr>
+              <tr><td class="mono">MEMEX_AGENT_AI_MODEL</td><td class="mono">—</td>
+                  <td>覆盖模型名</td></tr>
+              <tr><td class="mono">MEMEX_AGENT_AI_BASE_URL</td><td class="mono">—</td>
+                  <td>覆盖 base_url，指向自建/代理端点</td></tr>
+              <tr><td class="mono">MEMEX_AGENT_ALPHA_TTL</td><td class="mono">300</td>
+                  <td>Binance Alpha 名单刷新间隔（秒）。该端点不限流，可以调小</td></tr>
+              <tr><td class="mono">MEMEX_AGENT_VERBOSE</td><td class="mono">—</td>
+                  <td>设置后打印 HTTP 访问日志</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>怎么判断当前状态</h3>
+      <pre>curl -s http://127.0.0.1:8899/api/diag | python3 -m json.tool
+
+<i>关注三个字段：</i>
+  <b>interval</b>      闸门自适应到多少秒了（基准值的倍数说明撞了多少次限流）
+  <b>waiting</b>       前台排队数，&gt;0 说明后台正在让路
+  <b>cooling</b>       是否在 429 冷却期，配合 cooldown_left 看还剩多久</pre>
+    </section>
+
+    <!-- ══════════ 11 ══════════ -->
+    <section id="s11">
+      <div class="sec-head"><span class="sec-num">11</span><h2>已知边界</h2></div>
+      <p class="sec-sub">这些不是待办，是设计上接受的取舍。写出来是为了不被误读成 bug。</p>
+
+      <ol class="body">
+        <li><strong>刚开的盘搜不到讨论。</strong>搜索引擎对几小时内的新内容还没建索引，
+        这类盘只能靠 KOL 时间线。窗口内零命中是常态——
+        看卡片上的「叙事高峰」和覆盖率来区分「没人聊」「热度已过」「还没抓到」。</li>
+
+        <li><strong>不是所有 X 账号都能读。</strong>syndication 只对开放嵌入的账号返回数据，
+        小号和受限号拿到空结果，在 KOL 面板里显示灰点。
+        项目方账号读不到时，退化成只解析行情源给的那条源推。</li>
+
+        <li><strong>中文平台大多对脚本返回风控页。</strong>Web2 叙事源经常拿不到标题，
+        只展示平台和链接。不影响「这个盘有 Web2 叙事背书」这个结论本身。</li>
+
+        <li><strong>钱包持仓明细需要登录态。</strong><code>api/v1/wallet_holdings</code> 返回 401，
+        公开路径在 BSC 上返回空数组。其余画像（PnL、标签、绑定的 X、初始资金来源）正常。</li>
+
+        <li><strong>规则引擎不做跨维度推理。</strong>好处是可解释、可复现、零 API 成本。
+        要换 LLM 大脑，替换 <code>agent.route()</code> 即可，技能层和数据层原样复用。</li>
+
+        <li><strong>只做 BSC。</strong>多链需要放开 <code>chain_api.DEFAULT_CHAIN</code>
+        和前端链选择器；技能层的判定阈值是按 BSC meme 盘的分布调的，换链要重调。</li>
+      </ol>
+
+      <div class="note">
+        <span class="lead">最后</span>
+        <p>所有输出仅为信息聚合，不构成投资建议。数据源为 公开行情接口与 X 公开时间线，
+        上游接口调整时对应数据层文件需要同步更新。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>MemeX Agent · BSC · 规则引擎版本</span>
+    <span><code>python3 server.py</code> → <code>127.0.0.1:8899</code></span>
+  </footer>
+
+</div>

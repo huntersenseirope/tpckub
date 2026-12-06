@@ -1,0 +1,603 @@
+<title>MemeX 标识提案</title>
+
+<style>
+:root{
+  --paper:#FAFAF9;
+  --paper-2:#FFFFFF;
+  --paper-3:#F2F2F0;
+  --ink:#0F1011;
+  --ink-2:#3A3D40;
+  --muted:#6E7276;
+  --faint:#9A9EA2;
+  --hair:#E4E4E2;
+  --hair-2:#D3D4D2;
+
+  --brand:#17A46A;
+  --brand-lift:#2FC488;
+  --amber:#B07C06;
+  --amber-lift:#F0B90E;
+  --red:#C0392F;
+  --red-lift:#E5605F;
+
+  --lift:0 1px 2px rgba(15,16,17,.04), 0 10px 26px rgba(15,16,17,.06);
+  --lift-sm:0 1px 2px rgba(15,16,17,.04), 0 3px 10px rgba(15,16,17,.05);
+
+  --sans:'Inter Var',Inter,-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',
+         'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,'Cascadia Mono','PingFang SC',monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E0F10;
+    --paper-2:#161719;
+    --paper-3:#1C1E20;
+    --ink:#F2F3F4;
+    --ink-2:#C6C9CC;
+    --muted:#8A9095;
+    --faint:#666B70;
+    --hair:#242628;
+    --hair-2:#313437;
+    --brand:#2FC488;
+    --brand-lift:#5FE0A8;
+    --amber:#F0B90E;
+    --amber-lift:#FFD24A;
+    --red:#E5605F;
+    --red-lift:#FF8583;
+    --lift:0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.42);
+    --lift-sm:0 1px 2px rgba(0,0,0,.34), 0 4px 12px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E0F10; --paper-2:#161719; --paper-3:#1C1E20;
+  --ink:#F2F3F4; --ink-2:#C6C9CC; --muted:#8A9095; --faint:#666B70;
+  --hair:#242628; --hair-2:#313437;
+  --brand:#2FC488; --brand-lift:#5FE0A8; --amber:#F0B90E; --amber-lift:#FFD24A;
+  --red:#E5605F; --red-lift:#FF8583;
+  --lift:0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.42);
+  --lift-sm:0 1px 2px rgba(0,0,0,.34), 0 4px 12px rgba(0,0,0,.3);
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px 120px;}
+
+/* ── masthead ── */
+header{padding:80px 0 44px;border-bottom:1px solid var(--hair);}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--brand);margin-bottom:22px;
+}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.04;letter-spacing:-.035em;
+   font-weight:680;margin:0 0 18px;text-wrap:balance;}
+.lede{font-size:17.5px;color:var(--ink-2);max-width:56ch;margin:0 0 32px;}
+.lede b{color:var(--ink);font-weight:600;}
+
+.palette{display:flex;gap:0;border:1px solid var(--hair);border-radius:8px;
+  overflow:hidden;max-width:560px;}
+.sw{flex:1;padding:12px 10px;font-family:var(--mono);font-size:9.5px;line-height:1.5;}
+.sw b{display:block;font-size:10.5px;font-weight:600;margin-bottom:2px;}
+
+/* ── concept cards ── */
+main{display:flex;flex-direction:column;gap:26px;padding-top:44px;}
+.concept{
+  border:1px solid var(--hair);border-radius:16px;background:var(--paper-2);
+  overflow:hidden;box-shadow:var(--lift-sm);
+}
+.c-head{display:flex;align-items:baseline;gap:12px;padding:20px 26px 0;flex-wrap:wrap;}
+.c-num{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--brand);
+  letter-spacing:.06em;}
+.c-name{font-size:20px;font-weight:640;letter-spacing:-.02em;margin:0;}
+.c-en{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.04em;}
+.c-why{padding:8px 26px 0;color:var(--ink-2);font-size:14.5px;max-width:72ch;margin:0;}
+.c-why b{color:var(--ink);font-weight:600;}
+
+.stage{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--hair);
+  margin:22px 0 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
+}
+@media (max-width:720px){.stage{grid-template-columns:1fr;}}
+.panel{padding:34px 26px;display:flex;align-items:center;justify-content:center;gap:30px;
+  flex-wrap:wrap;}
+.panel.on-paper{background:#FAFAF9;}
+.panel.on-ink{background:#0E0F10;}
+.panel .tag{
+  position:absolute;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;opacity:.5;
+}
+.panel-wrap{position:relative;}
+
+.ladder{display:flex;align-items:flex-end;gap:22px;}
+.rung{display:flex;flex-direction:column;align-items:center;gap:9px;}
+.rung span{font-family:var(--mono);font-size:9px;letter-spacing:.06em;}
+.on-paper .rung span{color:#9A9EA2;}
+.on-ink .rung span{color:#666B70;}
+
+.lockups{display:flex;gap:34px;align-items:center;flex-wrap:wrap;
+  padding:20px 26px 24px;}
+.lock{display:flex;align-items:center;gap:10px;}
+.wm{font-size:21px;font-weight:660;letter-spacing:-.035em;}
+.wm i{font-style:normal;color:var(--brand);}
+.wm.sm{font-size:15px;}
+.note{padding:0 26px 22px;color:var(--muted);font-size:13px;
+  display:flex;gap:8px;align-items:flex-start;max-width:74ch;}
+.note::before{content:"→";color:var(--brand);flex:none;}
+
+/* ── closing ── */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;}
+.box{border:1px solid var(--hair);border-radius:14px;background:var(--paper-2);
+  padding:22px 24px;}
+.box h3{margin:0 0 12px;font-size:15.5px;font-weight:640;letter-spacing:-.015em;}
+.box p{margin:0 0 10px;color:var(--ink-2);font-size:14px;}
+.box p:last-child{margin-bottom:0;}
+h2.sec{font-size:24px;font-weight:660;letter-spacing:-.025em;margin:56px 0 20px;}
+.fav-strip{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+.fav{
+  width:34px;height:34px;border-radius:7px;display:grid;place-items:center;
+  border:1px solid var(--hair);background:var(--paper-3);
+}
+code{font-family:var(--mono);font-size:12.5px;background:var(--paper-3);
+  padding:1.5px 5px;border-radius:4px;color:var(--ink-2);}
+ul{margin:0 0 10px;padding-left:19px;color:var(--ink-2);font-size:14px;}
+li{margin:4px 0;}
+footer{margin-top:70px;padding-top:24px;border-top:1px solid var(--hair);
+  color:var(--faint);font-size:13px;}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+</style>
+
+<!-- ══════════ 图形定义：每个标识画在 48×48 网格上，尺寸阶梯用 <use> 复用同一份原稿 ══════════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+
+    <!-- 01 交叉信号 -->
+    <symbol id="m-cross" viewBox="0 0 48 48">
+      <line x1="9" y1="12" x2="39" y2="38" stroke="#B07C06" stroke-width="3.4"
+            stroke-linecap="round" class="amberStroke"/>
+      <polyline points="9,37 19,22 27,29 39,10" fill="none" stroke="#17A46A"
+                stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+                class="brandStroke"/>
+      <circle cx="23.6" cy="26.9" r="3.9" class="nodeFill"/>
+    </symbol>
+
+    <!-- 02 蜡烛 X -->
+    <symbol id="m-candle" viewBox="0 0 48 48">
+      <g transform="rotate(38 24 24)">
+        <line x1="24" y1="5" x2="24" y2="43" stroke="#17A46A" stroke-width="2.4"
+              stroke-linecap="round" class="brandStroke"/>
+        <rect x="17.5" y="13" width="13" height="22" rx="3.2" class="brandFill"/>
+      </g>
+      <g transform="rotate(-38 24 24)">
+        <line x1="24" y1="7" x2="24" y2="41" stroke="#C0392F" stroke-width="2.4"
+              stroke-linecap="round" class="redStroke"/>
+        <rect x="18.5" y="15" width="11" height="18" rx="2.8" fill="none"
+              stroke="#C0392F" stroke-width="3" class="redStroke"/>
+      </g>
+    </symbol>
+
+    <!-- 03 MX 连字 -->
+    <symbol id="m-mono" viewBox="0 0 48 48">
+      <g fill="none" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6,38 6,12 16,26 26,12 26,38" class="inkStroke"/>
+        <line x1="31" y1="20" x2="43" y2="38" class="brandStroke"/>
+        <line x1="43" y1="20" x2="31" y2="38" class="brandStroke"/>
+      </g>
+    </symbol>
+
+    <!-- 04 评分环 -->
+    <symbol id="m-dial" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="18" fill="none" stroke-width="4.4"
+              class="trackStroke" stroke-linecap="round"
+              stroke-dasharray="113.1" stroke-dashoffset="0"
+              transform="rotate(-90 24 24)"/>
+      <circle cx="24" cy="24" r="18" fill="none" stroke-width="4.4"
+              class="brandStroke" stroke-linecap="round"
+              stroke-dasharray="81 113.1" transform="rotate(-90 24 24)"/>
+      <g stroke-width="4" stroke-linecap="round" class="brandStroke">
+        <line x1="18.5" y1="18.5" x2="29.5" y2="29.5"/>
+        <line x1="29.5" y1="18.5" x2="18.5" y2="29.5"/>
+      </g>
+    </symbol>
+
+    <!-- 05 准星 -->
+    <symbol id="m-reticle" viewBox="0 0 48 48">
+      <g fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"
+         class="inkStroke">
+        <path d="M6 16V9a3 3 0 013-3h7"/>
+        <path d="M32 6h7a3 3 0 013 3v7"/>
+        <path d="M42 32v7a3 3 0 01-3 3h-7"/>
+        <path d="M16 42H9a3 3 0 01-3-3v-7"/>
+      </g>
+      <g stroke-width="4.2" stroke-linecap="round" class="brandStroke">
+        <line x1="17" y1="17" x2="31" y2="31"/>
+        <line x1="31" y1="17" x2="17" y2="31"/>
+      </g>
+    </symbol>
+
+    <!-- 06 负空间 -->
+    <symbol id="m-neg" viewBox="0 0 48 48">
+      <defs>
+        <mask id="knock">
+          <rect x="0" y="0" width="48" height="48" rx="12" fill="#fff"/>
+          <g stroke="#000" stroke-width="6.4" stroke-linecap="round">
+            <line x1="16" y1="16" x2="32" y2="32"/>
+            <line x1="32" y1="16" x2="16" y2="32"/>
+          </g>
+        </mask>
+      </defs>
+      <rect x="0" y="0" width="48" height="48" rx="12" mask="url(#knock)"
+            class="brandFill"/>
+    </symbol>
+
+  </defs>
+</svg>
+
+<style>
+/* 图形取色：同一份原稿在浅/深底上分别取不同色值，logo 不是文本、
+   不必满足 4.5:1，但必须在两种底上都"立得住" */
+.on-paper .brandStroke,.mk-paper .brandStroke{stroke:#17A46A;}
+.on-paper .brandFill,.mk-paper .brandFill{fill:#17A46A;}
+.on-paper .amberStroke,.mk-paper .amberStroke{stroke:#B07C06;}
+.on-paper .redStroke,.mk-paper .redStroke{stroke:#C0392F;}
+.on-paper .inkStroke,.mk-paper .inkStroke{stroke:#0F1011;}
+.on-paper .trackStroke,.mk-paper .trackStroke{stroke:#DFE0DE;}
+.on-paper .nodeFill,.mk-paper .nodeFill{fill:#0F1011;}
+
+.on-ink .brandStroke,.mk-ink .brandStroke{stroke:#2FC488;}
+.on-ink .brandFill,.mk-ink .brandFill{fill:#2FC488;}
+.on-ink .amberStroke,.mk-ink .amberStroke{stroke:#F0B90E;}
+.on-ink .redStroke,.mk-ink .redStroke{stroke:#E5605F;}
+.on-ink .inkStroke,.mk-ink .inkStroke{stroke:#F2F3F4;}
+.on-ink .trackStroke,.mk-ink .trackStroke{stroke:#2C2F32;}
+.on-ink .nodeFill,.mk-ink .nodeFill{fill:#0E0F10;}
+
+/* 锁版与 favicon 条跟随页面主题 */
+.lock svg .brandStroke{stroke:var(--brand);}
+.lock svg .brandFill{fill:var(--brand);}
+.lock svg .amberStroke{stroke:var(--amber);}
+.lock svg .redStroke{stroke:var(--red);}
+.lock svg .inkStroke{stroke:var(--ink);}
+.lock svg .trackStroke{stroke:var(--hair-2);}
+.lock svg .nodeFill{fill:var(--paper-2);}
+.fav svg .brandStroke{stroke:var(--brand);}
+.fav svg .brandFill{fill:var(--brand);}
+.fav svg .amberStroke{stroke:var(--amber);}
+.fav svg .redStroke{stroke:var(--red);}
+.fav svg .inkStroke{stroke:var(--ink);}
+.fav svg .trackStroke{stroke:var(--hair-2);}
+.fav svg .nodeFill{fill:var(--paper-3);}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Identity Studies · 六个方向</div>
+  <h1>MemeX 标识提案</h1>
+  <p class="lede">
+    立意来自产品本身：MemeX 不是行情看板，是把<b>链上信号</b>和<b>叙事信号</b>
+    交叉起来读的仪器 —— 六项确定性技能，每条判定都写明原因。
+    所以「X」不该只是名字里的字母，它应该是<b>那个交叉点</b>。
+  </p>
+  <div class="palette">
+    <div class="sw" style="background:#17A46A;color:#fff"><b>Brand</b>#17A46A<br>#2FC488 深底</div>
+    <div class="sw" style="background:#F0B90E;color:#3A2C00"><b>BNB</b>#B07C06<br>#F0B90E 深底</div>
+    <div class="sw" style="background:#E5605F;color:#fff"><b>Down</b>#C0392F<br>#E5605F 深底</div>
+    <div class="sw" style="background:#0F1011;color:#F2F3F4"><b>Ink</b>#0F1011</div>
+    <div class="sw" style="background:#FAFAF9;color:#0F1011"><b>Paper</b>#FAFAF9</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ══ 01 ══ -->
+  <section class="concept">
+    <div class="c-head">
+      <span class="c-num">01</span>
+      <h2 class="c-name">交叉信号</h2>
+      <span class="c-en">CROSSED SIGNALS</span>
+    </div>
+    <p class="c-why">
+      一条是链上价格路径（绿，带真实的折线节奏），一条是叙事热度轴（琥珀，平直穿过）。
+      两条线交叉成 X，<b>交点上落一个实心节点 —— 那一点就是产品的全部主张</b>：
+      单看链上或单看叙事都不够，价值在交叉处。
+    </p>
+    <div class="stage">
+      <div class="panel on-paper panel-wrap">
+        <span class="tag" style="left:16px;top:12px;color:#0F1011">ON PAPER</span>
+        <svg width="104" height="104" role="img" aria-label="MemeX 标识方案一：价格线与叙事线交叉"><use href="#m-cross"/></svg>
+        <div class="ladder">
+          <div class="rung"><svg width="48" height="48"><use href="#m-cross"/></svg><span>48</span></div>
+          <div class="rung"><svg width="32" height="32"><use href="#m-cross"/></svg><span>32</span></div>
+          <div class="rung"><svg width="16" height="16"><use href="#m-cross"/></svg><span>16</span></div>
+        </div>
+      </div>
+      <div class="panel on-ink panel-wrap">
+        <span class="tag" style="left:16px;top:12px;color:#F2F3F4">ON INK</span>
+        <svg width="104" height="104" aria-hidden="true"><use href="#m-cross"/></svg>
+        <div class="ladder">
+          <div class="rung"><svg width="48" height="48"><use href="#m-cross"/></svg><span>48</span></div>
+          <div class="rung"><svg width="32" height="32"><use href="#m-cross"/></svg><span>32</span></div>
+          <div class="rung"><svg width="16" height="16"><use href="#m-cross"/></svg><span>16</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="lockups">
+      <div class="lock"><svg width="34" height="34"><use href="#m-cross"/></svg>
+        <span class="wm">Meme<i>X</i></span></div>
+      <div class="lock"><svg width="22" height="22"><use href="#m-cross"/></svg>
+        <span class="wm sm">Meme<i>X</i> Agent</span></div>
+    </div>
+    <p class="note">最能说清产品是什么。代价是 16px 下折线节奏会糊，
+      favicon 需要单独做一版简化的（去掉中间那个小折角）。</p>
+  </section>
+
+  <!-- ══ 02 ══ -->
+  <section class="concept">
+    <div class="c-head">
+      <span class="c-num">02</span>
+      <h2 class="c-name">蜡烛 X</h2>
+      <span class="c-en">CANDLE X</span>
+    </div>
+    <p class="c-why">
+      两根 K 线交叉：一根实心绿（多），一根空心红（空）。
+      <b>行业语言最直接的一版</b> —— 不用解释，交易者一眼就知道这是干什么的。
+      实心与空心的对比也自带"多空博弈"的意思。
+    </p>
+    <div class="stage">
+      <div class="panel on-paper panel-wrap">
+        <span class="tag" style="left:16px;top:12px;color:#0F1011">ON PAPER</span>
+        <svg width="104" height="104" role="img" aria-label="MemeX 标识方案二：两根 K 线交叉成 X"><use href="#m-candle"/></svg>
+        <div class="ladder">
+          <div class="rung"><svg width="48" height="48"><use href="#m-candle"/></svg><span>48</span></div>
+          <div class="rung"><svg width="32" height="32"><use href="#m-candle"/></svg><span>32</span></div>
+          <div class="rung"><svg width="16" height="16"><use href="#m-candle"/></svg><span>16</span></div>
+        </div>
+      </div>
+      <div class="panel on-ink panel-wrap">
+        <span class="tag" style="left:16px;top:12px;color:#F2F3F4">ON INK</span>
+        <svg width="104" height="104" aria-hidden="true"><use href="#m-candle"/></svg>
+        <div class="ladder">
+          <div class="rung"><svg width="48" height="48"><use href="#m-candle"/></svg><span>48</span></div>
+          <div class="rung"><svg width="32" height="32"><use href="#m-candle"/></svg><span>32</span></div>
+          <div class="rung"><svg width="16" height="16"><use href="#m-candle"/></svg><span>16</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="lockups">
+      <div class="lock"><svg width="34" height="34"><use href="#m-candle"/></svg>
+        <span class="wm">Meme<i>X</i></span></div>
+      <div class="lock"><svg width="22" height="22"><use href="#m-candle"/></svg>
+        <span class="wm sm">Meme<i>X</i> Agent</span></div>
+    </div>
+    <p class="note">辨识度高但也最"撞脸"—— 交易类产品用 K 线做标的太多了。
+      优势是双色天然带语义，和产品里涨绿跌红的口径是同一套。</p>
+  </section>
+
+  <!-- ══ 03 ══ -->
+  <section class="concept">
+    <div class="c-head">
+      <span class="c-num">03</span>
+      <h2 class="c-name">MX 连字</h2>
+      <span class="c-en">MX MONOGRAM</span>
+    </div>
+    <p class="c-why">
+      单线几何字母组合，M 的收笔与 X 的起笔共用一条视觉基线。
+      <b>最克制、最像"一家公司"而不是"一个工具"</b>，也最容易做延展
+      （深浅、正负形、单色印刷都不掉链子）。
+    </p>
+    <div class="stage">
+      <div class="panel on-paper panel-wrap">
+        <span class="tag" style="left:16px;top:12px;color:#0F1011">ON PAPER</span>
+        <svg width="104" height="104" role="img" aria-label="MemeX 标识方案三：M 与 X 的单线字母组合"><use href="#m-mono"/></svg>
+        <div class="ladder">
+          <div class="rung"><svg width="48" height="48"><use href="#m-mono"/></svg><span>48</span></div>
+          <div class="rung"><svg width="32" height="32"><use href="#m-mono"/></svg><span>32</span></div>
+          <div class="rung"><svg width="16" height="16"><use href="#m-mono"/></svg><span>16</span></div>
+        </div>
+      </div>
+      <div class="panel on-ink panel-wrap">
+        <span class="tag" style="left:16px;top:12px;color:#F2F3F4">ON INK</span>
+        <svg width="104" height="104" aria-hidden="true"><use href="#m-mono"/></svg>
+        <div class="ladder">
+          <div class="rung"><svg width="48" height="48"><use href="#m-mono"/></svg><span>48</span></div>
+          <div class="rung"><svg width="32" height="32"><use href="#m-mono"/></svg><span>32</span></div>
+          <div class="rung"><svg width="16" height="16"><use href="#m-mono"/></svg><span>16</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="lockups">
+      <div class="lock"><svg width="34" height="34"><use href="#m-mono"/></svg>
+        <span class="wm">Meme<i>X</i></span></div>
+      <div class="lock"><svg width="22" height="22"><use href="#m-mono"/></svg>
+        <span class="wm sm">Meme<i>X</i> Agent</span></div>
+    </div>
+    <p class="note">最稳，但也最不"说话"—— 它不告诉你产品是干什么的。
+      适合品牌走到后期、名字已经有认知的时候。</p>
+  </section>
+
+  <!-- ══ 04 ══ -->
+  <section class="concept">
+    <div class="c-head">
+      <span class="c-num">04</span>
+      <h2 class="c-name">评分环</h2>
+      <span class="c-en">VERDICT DIAL</span>
+    </div>
+    <p class="c-why">
+      直接取自产品最核心的那个界面元素 —— 综合评分的环形进度。
+      <b>标识和产品界面是同一个符号</b>，用户在产品里每看一次评分卡，
+      就等于看一次 logo。缺口留在环上，X 落在环心。
+    </p>
+    <div class="stage">
+      <div class="panel on-paper panel-wrap">
+        <span class="tag" style="left:16px;top:12px;color:#0F1011">ON PAPER</span>
+        <svg width="104" height="104" role="img" aria-label="MemeX 标识方案四：环形评分刻度与中心的 X"><use href="#m-dial"/></svg>
+        <div class="ladder">
+          <div class="rung"><svg width="48" height="48"><use href="#m-dial"/></svg><span>48</span></div>
+          <div class="rung"><svg width="32" height="32"><use href="#m-dial"/></svg><span>32</span></div>
+          <div class="rung"><svg width="16" height="16"><use href="#m-dial"/></svg><span>16</span></div>
+        </div>
+      </div>
+      <div class="panel on-ink panel-wrap">
+        <span class="tag" style="left:16px;top:12px;color:#F2F3F4">ON INK</span>
+        <svg width="104" height="104" aria-hidden="true"><use href="#m-dial"/></svg>
+        <div class="ladder">
+          <div class="rung"><svg width="48" height="48"><use href="#m-dial"/></svg><span>48</span></div>
+          <div class="rung"><svg width="32" height="32"><use href="#m-dial"/></svg><span>32</span></div>
+          <div class="rung"><svg width="16" height="16"><use href="#m-dial"/></svg><span>16</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="lockups">
+      <div class="lock"><svg width="34" height="34"><use href="#m-dial"/></svg>
+        <span class="wm">Meme<i>X</i></span></div>
+      <div class="lock"><svg width="22" height="22"><use href="#m-dial"/></svg>
+        <span class="wm sm">Meme<i>X</i> Agent</span></div>
+    </div>
+    <p class="note">和产品的呼应最强，而且环上的弧长天然可以做动效
+      （加载时从 0 转到 72）。缺点是圆形外轮廓在方形 app 图标里会显小。</p>
+  </section>
+
+  <!-- ══ 05 ══ -->
+  <section class="concept">
+    <div class="c-head">
+      <span class="c-num">05</span>
+      <h2 class="c-name">准星</h2>
+      <span class="c-en">RETICLE</span>
+    </div>
+    <p class="c-why">
+      取景框四角 + 中心 X。对应产品里最高频的动作 —— <b>扫盘</b>：
+      从几百个新盘里框定一个，然后逐项拆解。
+      四角是"取景"，X 是"锁定"。
+    </p>
+    <div class="stage">
+      <div class="panel on-paper panel-wrap">
+        <span class="tag" style="left:16px;top:12px;color:#0F1011">ON PAPER</span>
+        <svg width="104" height="104" role="img" aria-label="MemeX 标识方案五：取景框四角与中心准星 X"><use href="#m-reticle"/></svg>
+        <div class="ladder">
+          <div class="rung"><svg width="48" height="48"><use href="#m-reticle"/></svg><span>48</span></div>
+          <div class="rung"><svg width="32" height="32"><use href="#m-reticle"/></svg><span>32</span></div>
+          <div class="rung"><svg width="16" height="16"><use href="#m-reticle"/></svg><span>16</span></div>
+        </div>
+      </div>
+      <div class="panel on-ink panel-wrap">
+        <span class="tag" style="left:16px;top:12px;color:#F2F3F4">ON INK</span>
+        <svg width="104" height="104" aria-hidden="true"><use href="#m-reticle"/></svg>
+        <div class="ladder">
+          <div class="rung"><svg width="48" height="48"><use href="#m-reticle"/></svg><span>48</span></div>
+          <div class="rung"><svg width="32" height="32"><use href="#m-reticle"/></svg><span>32</span></div>
+          <div class="rung"><svg width="16" height="16"><use href="#m-reticle"/></svg><span>16</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="lockups">
+      <div class="lock"><svg width="34" height="34"><use href="#m-reticle"/></svg>
+        <span class="wm">Meme<i>X</i></span></div>
+      <div class="lock"><svg width="22" height="22"><use href="#m-reticle"/></svg>
+        <span class="wm sm">Meme<i>X</i> Agent</span></div>
+    </div>
+    <p class="note">动作感最强，扩展悬浮窗那个场景特别贴。
+      要注意别做得太像"武器瞄准镜"—— 这是分析工具不是狙击游戏，四角保持圆角。</p>
+  </section>
+
+  <!-- ══ 06 ══ -->
+  <section class="concept">
+    <div class="c-head">
+      <span class="c-num">06</span>
+      <h2 class="c-name">负空间 X</h2>
+      <span class="c-en">NEGATIVE X</span>
+    </div>
+    <p class="c-why">
+      实心圆角方块，X 以负形挖空。<b>小尺寸下最抗糊的一版</b> ——
+      16px favicon 里其它方案都在丢细节，这一版靠色块面积站住，
+      在浏览器标签条上仍然一眼可辨。
+    </p>
+    <div class="stage">
+      <div class="panel on-paper panel-wrap">
+        <span class="tag" style="left:16px;top:12px;color:#0F1011">ON PAPER</span>
+        <svg width="104" height="104" role="img" aria-label="MemeX 标识方案六：实心方块挖空出的 X"><use href="#m-neg"/></svg>
+        <div class="ladder">
+          <div class="rung"><svg width="48" height="48"><use href="#m-neg"/></svg><span>48</span></div>
+          <div class="rung"><svg width="32" height="32"><use href="#m-neg"/></svg><span>32</span></div>
+          <div class="rung"><svg width="16" height="16"><use href="#m-neg"/></svg><span>16</span></div>
+        </div>
+      </div>
+      <div class="panel on-ink panel-wrap">
+        <span class="tag" style="left:16px;top:12px;color:#F2F3F4">ON INK</span>
+        <svg width="104" height="104" aria-hidden="true"><use href="#m-neg"/></svg>
+        <div class="ladder">
+          <div class="rung"><svg width="48" height="48"><use href="#m-neg"/></svg><span>48</span></div>
+          <div class="rung"><svg width="32" height="32"><use href="#m-neg"/></svg><span>32</span></div>
+          <div class="rung"><svg width="16" height="16"><use href="#m-neg"/></svg><span>16</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="lockups">
+      <div class="lock"><svg width="34" height="34"><use href="#m-neg"/></svg>
+        <span class="wm">Meme<i>X</i></span></div>
+      <div class="lock"><svg width="22" height="22"><use href="#m-neg"/></svg>
+        <span class="wm sm">Meme<i>X</i> Agent</span></div>
+    </div>
+    <p class="note">最不"聪明"，但最耐用。可以作为其它方案的<b>配套 app 图标</b>，
+      而不必是主标识 —— 很多产品就是这么分工的。</p>
+  </section>
+
+</main>
+
+<h2 class="sec">16px 一致性测试</h2>
+<p style="color:var(--ink-2);max-width:70ch;margin:0 0 18px;font-size:14.5px">
+  logo 的成败常常在 favicon 上定 —— 浏览器标签条只给 16 像素。
+  下面是全部六版在实际尺寸下的样子，缩小到这里再放大观察，糊掉的一眼可见。
+</p>
+<div class="fav-strip">
+  <div class="fav"><svg width="16" height="16"><use href="#m-cross"/></svg></div>
+  <div class="fav"><svg width="16" height="16"><use href="#m-candle"/></svg></div>
+  <div class="fav"><svg width="16" height="16"><use href="#m-mono"/></svg></div>
+  <div class="fav"><svg width="16" height="16"><use href="#m-dial"/></svg></div>
+  <div class="fav"><svg width="16" height="16"><use href="#m-reticle"/></svg></div>
+  <div class="fav"><svg width="16" height="16"><use href="#m-neg"/></svg></div>
+  <span style="color:var(--muted);font-size:13px;margin-left:8px">01 → 06</span>
+</div>
+
+<h2 class="sec">我的建议</h2>
+<div class="grid2">
+  <div class="box">
+    <h3>主推 · 01 交叉信号</h3>
+    <p>它是唯一一个<b>说清了产品主张</b>的方案 —— 别的方案说"这是个交易工具"，
+      只有它说"这是把两类信号交叉起来读的工具"，而这正是 MemeX 区别于行情看板的地方。</p>
+    <p>落地时需要配一版 <b>16px 简化稿</b>：去掉折线中段的小回折，
+      只保留一升一降两笔加交点。</p>
+  </div>
+  <div class="box">
+    <h3>备选 · 04 评分环</h3>
+    <p>如果更看重<b>产品与品牌的一致性</b>，选它。综合评分环是用户在 MemeX 里
+      看得最多的图形，标识直接复用同一个符号，认知成本几乎为零。</p>
+    <p>加载动效天然成立：弧长从 0 转到当前分数。</p>
+  </div>
+  <div class="box">
+    <h3>配套 · 06 负空间</h3>
+    <p>不管主标识选哪个，建议都用它做 <b>app 图标 / favicon</b>。
+      16px 下唯一不掉细节的一版，Chrome 扩展的图标位也需要这种抗糊能力。</p>
+  </div>
+  <div class="box">
+    <h3>不建议 · 02 蜡烛 X</h3>
+    <p>做得最"顺"，但 K 线是交易类产品最拥挤的符号池。
+      MemeX 的差异化在叙事那一半，用纯 K 线反而把自己说小了。</p>
+  </div>
+</div>
+
+<h2 class="sec">下一步</h2>
+<ul>
+  <li>选定方向后，我可以直接把它<b>换进产品</b> —— 顶栏 brand-mark、favicon、
+    Chrome 扩展的四个尺寸 PNG（现有图标就是我用纯 Python 手写 PNG 编码器生成的，可以重跑）</li>
+  <li>输出规范：安全边距、最小尺寸、单色版、禁用示例</li>
+  <li>字标现在用的是 Inter（和产品正文同一套），可以再单独调一版
+    收紧字距、把 X 做成定制字形的版本</li>
+</ul>
+
+<footer>
+  MemeX · BSC 链上分析 Agent　—　标识提案，全部为矢量绘制，可直接导出 SVG 使用
+</footer>
+
+</div>

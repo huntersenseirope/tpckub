@@ -1,0 +1,80 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>筹码分析 · demo</title>
+<style>
+  :root{--bg:#0E0F10;--card:#16181A;--line:#26292C;--t1:#E8E9E7;--t2:#9AA0A6;--t3:#6B7075;
+        --good:#4FBE87;--warn:#E3B341;--bad:#E5605F}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--t1);
+       font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:28px}
+  h1{font-size:17px;margin:0 0 4px;font-weight:700}
+  .sub{color:var(--t3);font-size:12px;margin:0 0 20px}
+  form{display:flex;gap:8px;margin:0 0 22px;max-width:660px}
+  input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:9px;
+        padding:10px 13px;color:var(--t1);font:13px ui-monospace,Menlo,monospace}
+  button{background:var(--good);border:0;border-radius:9px;padding:10px 20px;
+         font-weight:640;cursor:pointer;color:#0B0C0D}
+  button:disabled{opacity:.5;cursor:default}
+  .head{display:flex;align-items:baseline;gap:12px;margin:0 0 18px}
+  .score{font-size:34px;font-weight:800;line-height:1}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+        padding:16px 18px;margin:0 0 14px;max-width:660px}
+  .card h2{font-size:14px;margin:0 0 3px;display:flex;justify-content:space-between}
+  .verdict{color:var(--t2);font-size:12.5px;margin:0 0 14px}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+           gap:10px;margin:0 0 14px}
+  .m{background:#0F1113;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .m span{display:block;font-size:10.5px;color:var(--t3);letter-spacing:.03em}
+  .m b{font-size:13px;font-weight:640}
+  .sig{display:flex;gap:8px;padding:5px 0;font-size:12.5px;align-items:flex-start}
+  .sig i{font-style:normal;flex:none}
+  .sig em{font-style:normal;color:var(--t3);display:block;font-size:11.5px}
+  .good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+  .err{color:var(--bad);font-size:12.5px;max-width:660px}
+  code{background:#0F1113;padding:1px 5px;border-radius:4px;font-size:11.5px}
+</style></head><body>
+<h1>筹码分析</h1>
+<p class="sub">持有人构成 + 前排换手 · 两个纯函数，确定性规则，无 LLM</p>
+<form id="f">
+  <input id="ca" value="0xbeea1d618e533a387d941f58a7d4c9b7bd377777"
+         placeholder="合约地址 0x…" spellcheck="false">
+  <button id="go">分析</button>
+</form>
+<div id="out"></div>
+
+<script type="module">
+import * as chain from './chain.js';
+import * as skills from './chips_skills.js';
+
+const ICON = {good:'🟢', warn:'🟡', bad:'🔴', info:'⚪️'};
+const out = document.getElementById('out');
+const btn = document.getElementById('go');
+
+document.getElementById('f').onsubmit = async (e) => {
+  e.preventDefault();
+  btn.disabled = true; out.innerHTML = '<p class="sub">拉取中…</p>';
+  try {
+    const d = await chain.analyze(document.getElementById('ca').value.trim(), skills);
+    out.innerHTML =
+      `<div class="head"><span class="score">${d.chips_score}</span>
+         <span>${d.grade} · ${d.symbol || '?'} · 持有人 ${skills.num(d.holder_count)}</span></div>` +
+      d.skills.map(r => `
+        <div class="card">
+          <h2><span>${r.title}</span><span>${r.score} 分</span></h2>
+          <p class="verdict">${r.verdict}</p>
+          <div class="metrics">${r.metrics.map(m =>
+            `<div class="m"><span>${m.label}</span><b class="${m.tone||''}">${m.value}</b></div>`).join('')}</div>
+          ${r.signals.map(g => `<div class="sig"><i>${ICON[g.level]||'·'}</i>
+            <div>${g.text}${g.detail ? `<em>${g.detail}</em>` : ''}</div></div>`).join('')}
+        </div>`).join('');
+  } catch (err) {
+    out.innerHTML = `<p class="err">✗ ${err.message}<br><br>
+      浏览器直连 gmgn 会被 CORS 挡住（它不发 CORS 头）。两种解法：<br>
+      · 打包成 Chrome 扩展，在 manifest 声明
+        <code>host_permissions: ["https://gmgn.ai/*"]</code><br>
+      · 或在代码里 <code>chain.setBase('你的反代地址')</code></p>`;
+  }
+  btn.disabled = false;
+};
+</script></body></html>
